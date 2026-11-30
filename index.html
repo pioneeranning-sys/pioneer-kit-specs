@@ -271,7 +271,7 @@
   <div class="top-spacer"></div>
   <div class="top-actions">
     <span id="cloudStatus" class="cloud sync">… connecting</span>
-    <button class="btn-outline btn-sm" id="refreshBtn" title="Reload saved records from the live database">Refresh</button>
+    <button class="btn-outline btn-sm" id="refreshBtn" title="Reload the whole page, like Ctrl+R">Refresh</button>
     <button class="btn-outline btn-sm" id="importBtn" title="Load a JSON backup or an Excel / CSV file">Import</button>
     <button class="btn-outline btn-sm" id="exportBtn" title="Save a full backup file to your computer">Back up</button>
     <button class="btn-green btn-sm" id="excelBtn" title="Download a spreadsheet to fill in fittings (or re-import one)">Excel</button>
@@ -11606,13 +11606,7 @@ function rowsToKits(rows){
   return order.map(s=>{const k=bySku.get(s);if(!Object.keys(k.fittingVariants).length)delete k.fittingVariants;return k;});
 }
 
-$('#refreshBtn').addEventListener('click', async ()=>{
-  const btn=$('#refreshBtn');
-  if(!editView.classList.contains('hidden')){toast('Save or cancel the current edit before refreshing');return;}
-  if($('#cloudStatus').classList.contains('sync')){toast('Please wait for the current save to finish');return;}
-  btn.disabled=true;btn.textContent='Refreshing…';
-  try{await refreshCloudData();}finally{btn.disabled=false;btn.textContent='Refresh';}
-});
+$('#refreshBtn').addEventListener('click', ()=>window.location.reload());
 $('#importBtn').addEventListener('click', ()=>$('#importFile').click());
 $('#importFile').addEventListener('change', e=>{
   const file=e.target.files[0]; if(!file) return;
