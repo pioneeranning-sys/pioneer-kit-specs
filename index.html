@@ -69,6 +69,18 @@
   .app-nav{background:#fff;border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:73px;height:calc(100vh - 73px);align-self:start}
   .app-nav-title{font:700 12px var(--display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase;padding:4px 12px 12px}
   .module-tab{display:flex;width:100%;align-items:center;text-align:left;margin:4px 0;padding:13px 12px;border-radius:10px;background:transparent;color:var(--ink);font-size:15px}.module-tab.active{background:#e9f2e2;color:var(--deep);box-shadow:inset 3px 0 var(--accent)}.module-tab .nav-count{margin-left:auto;font-size:12px;color:var(--muted);font-weight:500}
+  .dashboard-nav{margin-bottom:14px;background:#f4f8f1;font-weight:700}
+  .dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .dashboard-card{display:flex;align-items:center;gap:14px;text-align:left;width:100%;min-height:104px;padding:18px;background:var(--surface,#fff);border:1px solid var(--line);border-radius:12px;color:var(--ink);transition:border-color .15s,transform .15s,box-shadow .15s}
+  .dashboard-card:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:0 5px 16px rgba(30,70,20,.08)}
+  .dashboard-icon{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:12px;background:#e9f2e2;color:var(--deep);font-weight:800;font-size:14px}
+  .dashboard-copy{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+  .dashboard-copy strong{font-size:16px;color:var(--ink)}
+  .dashboard-copy small{font-size:13px;line-height:1.4;color:var(--muted)}
+  .dashboard-count,.dashboard-action{white-space:nowrap;color:var(--deep);font-size:13px;font-weight:700}
+  .dashboard-arrow{font-size:24px;color:var(--accent);line-height:1}
+  @media(max-width:720px){.dashboard-grid{grid-template-columns:1fr}.dashboard-card{min-height:88px;padding:14px}.dashboard-copy small{font-size:12px}.dashboard-count,.dashboard-action{font-size:12px}}
+
   .app-nav-note{margin:22px 10px 0;padding:14px 12px;background:#f4f8f1;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:13px;line-height:1.5}
   main{min-width:0;max-width:none;margin:0 auto;padding:26px clamp(18px,3vw,42px) 80px;width:100%}
   .page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:2px 0 22px}.page-heading h2{font-size:26px;color:var(--ink)}.page-heading p{margin:5px 0 0;color:var(--muted);font-size:15px}
@@ -284,7 +296,9 @@
 </div>
 
 <div class="app-layout">
-  <nav class="app-nav" aria-label="Kit specification sections"><div class="app-nav-title">Specifications</div>
+  <nav class="app-nav" aria-label="Kit specification sections">
+    <button class="module-tab dashboard-nav" data-tab="dashboard">Dashboard</button>
+    <div class="app-nav-title">Specifications</div>
     <button class="module-tab active" data-tab="Full brake systems">Full brake systems <span class="nav-count" id="countFull"></span></button>
     <button class="module-tab" data-tab="Flexi Line Kits">Flexi line kits <span class="nav-count" id="countFlexi"></span></button>
     <button class="module-tab" data-tab="Clutch Lines">Clutch lines <span class="nav-count" id="countClutch"></span></button>
@@ -294,6 +308,18 @@
     <button class="module-tab" data-tab="catalogue">Fittings catalogue</button>
     <div class="app-nav-note">Choose a kit to review its specification, or add a kit and work through product, vehicle and line details.</div>
   </nav><main>
+  <section id="dashboardView" class="hidden">
+    <div class="page-heading"><div><h2>Specifications dashboard</h2><p>Choose a collection to review existing records or add a new specification.</p></div></div>
+    <div class="dashboard-grid">
+      <button class="dashboard-card" data-dashboard-tab="Full brake systems"><span class="dashboard-icon">FB</span><span class="dashboard-copy"><strong>Full brake systems</strong><small>Complete vehicle brake line system specifications</small></span><span class="dashboard-count" id="dashCountFull">0 kits</span><span class="dashboard-arrow" aria-hidden="true">›</span></button>
+      <button class="dashboard-card" data-dashboard-tab="Flexi Line Kits"><span class="dashboard-icon">FL</span><span class="dashboard-copy"><strong>Flexi line kits</strong><small>Flexible brake line kit specifications</small></span><span class="dashboard-count" id="dashCountFlexi">0 kits</span><span class="dashboard-arrow" aria-hidden="true">›</span></button>
+      <button class="dashboard-card" data-dashboard-tab="Clutch Lines"><span class="dashboard-icon">CL</span><span class="dashboard-copy"><strong>Clutch lines</strong><small>Clutch hose and line specifications</small></span><span class="dashboard-count" id="dashCountClutch">0 kits</span><span class="dashboard-arrow" aria-hidden="true">›</span></button>
+      <button class="dashboard-card" data-dashboard-tab="Turbo Oil Feeds"><span class="dashboard-icon">TO</span><span class="dashboard-copy"><strong>Turbo oil feeds</strong><small>Turbo oil feed and drain line specifications</small></span><span class="dashboard-count" id="dashCountTurbo">0 kits</span><span class="dashboard-arrow" aria-hidden="true">›</span></button>
+      <button class="dashboard-card" data-dashboard-tab="Fuel Lines"><span class="dashboard-icon">FU</span><span class="dashboard-copy"><strong>Fuel line kits</strong><small>Fuel line and fuel kit specifications</small></span><span class="dashboard-count" id="dashCountFuel">0 kits</span><span class="dashboard-arrow" aria-hidden="true">›</span></button>
+      <button class="dashboard-card" data-dashboard-tab="Diesel leak-off kits"><span class="dashboard-icon">DL</span><span class="dashboard-copy"><strong>Diesel leak-off kits</strong><small>Diesel leak-off and spill rail specifications</small></span><span class="dashboard-count" id="dashCountLeakoff">0 kits</span><span class="dashboard-arrow" aria-hidden="true">›</span></button>
+      <button class="dashboard-card" data-dashboard-catalogue><span class="dashboard-icon">FC</span><span class="dashboard-copy"><strong>Fittings catalogue</strong><small>Fittings, stems, banjos and adapters for kit entry</small></span><span class="dashboard-action">Manage catalogue</span><span class="dashboard-arrow" aria-hidden="true">›</span></button>
+    </div>
+  </section>
   <!-- ===================== LIST ===================== -->
   <section id="listView">
     <div class="page-heading"><div><h2 id="listTitle">Brake line kits</h2><p>Vehicle-specific kit records and fitting specifications</p></div></div>
@@ -11130,8 +11156,9 @@ function refreshDetail(){
 }
 
 /* ------------------------------ views ------------------------------ */
-const listView=$('#listView'), detailView=$('#detailView'), editView=$('#editView'), catalogueView=$('#catalogueView');
+const dashboardView=$('#dashboardView'), listView=$('#listView'), detailView=$('#detailView'), editView=$('#editView'), catalogueView=$('#catalogueView');
 function show(which){
+  dashboardView.classList.toggle('hidden',which!=='dashboard');
   listView.classList.toggle('hidden', which!=='list');
   detailView.classList.toggle('hidden', which!=='detail');
   editView.classList.toggle('hidden', which!=='edit');
@@ -11145,6 +11172,18 @@ const SPEC_CATEGORIES=["Full brake systems","Flexi Line Kits","Clutch Lines","Tu
 const isFuel = k => /fuel/i.test(k.productType||"") || (k.sku||"").toUpperCase().startsWith("FLK");
 const categoryOf=k=>{const p=(k.productType||"").trim();if(/^(brake lines?|brake line kits)$/i.test(p))return "Full brake systems";return SPEC_CATEGORIES.find(c=>c.toLowerCase()===p.toLowerCase())||"Full brake systems";};
 function setActiveTab(){document.querySelectorAll('.module-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===currentTab));const title=$('#listTitle');if(title)title.textContent=currentTab==="Fuel Lines"?"Fuel line kits":currentTab;}
+function setDashboardActive(){document.querySelectorAll('.module-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab==='dashboard'));}
+function renderDashboard(){
+  const counts={
+    Full:DATA.filter(k=>categoryOf(k)==='Full brake systems').length,
+    Flexi:DATA.filter(k=>categoryOf(k)==='Flexi Line Kits').length,
+    Clutch:DATA.filter(k=>categoryOf(k)==='Clutch Lines').length,
+    Turbo:DATA.filter(k=>categoryOf(k)==='Turbo Oil Feeds').length,
+    Fuel:DATA.filter(k=>categoryOf(k)==='Fuel Lines').length,
+    Leakoff:DATA.filter(k=>categoryOf(k)==='Diesel leak-off kits').length
+  };
+  Object.entries(counts).forEach(([key,n])=>{const el=$('#dashCount'+key);if(el)el.textContent=n+' kit'+(n===1?'':'s');});
+}
 
 function renderList(){
   const q = $('#searchBox').value.trim().toLowerCase();
@@ -11470,7 +11509,18 @@ function saveDraft(){
 /* --------------------------- interactions -------------------------- */
 editView.addEventListener('change',e=>{if(e.target.id==='f_twoVariants')toggleFittingVariants(e.target.checked);});
 $('#searchBox').addEventListener('input', renderList);
-document.querySelectorAll('.module-tab').forEach(t=>t.addEventListener('click',()=>{ currentTab=t.dataset.tab;if(currentTab==='catalogue'){renderCatalogue();return;}setActiveTab();renderList();show('list'); }));
+document.querySelectorAll('.module-tab').forEach(t=>t.addEventListener('click',()=>{
+  currentTab=t.dataset.tab;
+  if(currentTab==='dashboard'){setDashboardActive();renderDashboard();show('dashboard');return;}
+  if(currentTab==='catalogue'){setActiveTab();renderCatalogue();return;}
+  setActiveTab();renderList();show('list');
+}));
+document.querySelectorAll('[data-dashboard-tab]').forEach(t=>t.addEventListener('click',()=>{
+  currentTab=t.dataset.dashboardTab;setActiveTab();renderList();show('list');
+}));
+document.querySelector('[data-dashboard-catalogue]').addEventListener('click',()=>{
+  currentTab='catalogue';setActiveTab();renderCatalogue();
+});
 $('#addBtn').addEventListener('click', ()=>openEdit(null));
 $('#homeLogo').addEventListener('click', ()=>{ renderList(); show('list'); });
 
