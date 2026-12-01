@@ -11283,6 +11283,7 @@ function renderDetail(id){
       <button class="btn-white btn-sm" data-back>‹ Back</button>
       <button class="btn-blue btn-sm" onclick="window.print()">Print</button>
       ${k.instructionsUrl?'<a class="btn-green btn-sm kit-doc-link" href="'+esc(k.instructionsUrl)+'" target="_blank" rel="noopener">Fitting instructions (PDF)</a>':''}
+      ${k.labelUrl?'<a class="btn-green btn-sm kit-doc-link" href="'+esc(k.labelUrl)+'" target="_blank" rel="noopener">Bag label (PDF)</a>':''}
       <button class="btn-dark btn-sm" data-editid="${k.id}">Edit</button>
     </div>
     <div class="detail-head">
@@ -11398,6 +11399,7 @@ function renderEdit(){
       <div class="field"><label>Specification collection</label><select id="f_ptype">${SPEC_CATEGORIES.map(c=>`<option value="${esc(c)}" ${categoryOf(k)===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
       <div class="field"><label>RRP <span class="hint">£, numbers only</span></label><input id="f_rrp" value="${esc(k.rrp)}" placeholder="89.70" inputmode="decimal"></div>
       <div class="field"><label>Fitting instructions PDF URL</label><input id="f_instructionsUrl" value="${esc(k.instructionsUrl||'')}" placeholder="https://…"></div>
+      <div class="field"><label>Bag label PDF URL</label><input id="f_labelUrl" value="${esc(k.labelUrl||'')}" placeholder="https://…"></div>
       <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" id="f_active" ${k.active!==false?'checked':''}> Active</label></div>
     </div>
 
@@ -11499,7 +11501,7 @@ function renderLines(){
 }
 function readForm(){
   DRAFT.sku=$('#f_sku').value.trim(); DRAFT.productType=$('#f_ptype').value;
-  DRAFT.rrp=$('#f_rrp').value.trim(); DRAFT.instructionsUrl=$('#f_instructionsUrl').value.trim(); DRAFT.active=$('#f_active').checked;
+  DRAFT.rrp=$('#f_rrp').value.trim(); DRAFT.instructionsUrl=$('#f_instructionsUrl').value.trim(); DRAFT.labelUrl=$('#f_labelUrl').value.trim(); DRAFT.active=$('#f_active').checked;
   DRAFT.manufacturer=$('#f_make').value.trim(); DRAFT.model=$('#f_model').value.trim();
   DRAFT.variant=$('#f_variant').value.trim(); DRAFT.year=$('#f_year').value.trim();
   DRAFT.notes=$('#f_notes').value;
