@@ -11343,9 +11343,9 @@ function renderCatalogue(){
     '<div class="field"><label>Part number / reference</label><input id="cat_part" placeholder="e.g. H669-31"></div>'+
     '<div class="field"><label>Description</label><input id="cat_desc" placeholder="Name shown in kit dropdowns"></div>'+
     '<div class="field"><label>Specification / details</label><input id="cat_spec" placeholder="Thread, size, material or angle"></div>'+
-    '<div class="field" style="grid-column:1/-1"><label>Notes</label><textarea id="cat_notes"></textarea></div></div>'+
+    '<div class="field" style="grid-column:1/-1"><label>Note/Orientation</label><textarea id="cat_notes"></textarea></div></div>'+
     '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn-green" id="cat_save">'+(editingCatalogueId?'Save changes':'Add to catalogue')+'</button><button class="btn-white" id="cat_cancel" '+(editingCatalogueId?'':'style="display:none"')+'>Cancel edit</button><span class="count" style="align-self:center">'+CATALOGUE.length+' catalogue entries</span></div></div>'+
-    '<div class="card"><table><thead><tr><th>Type</th><th>Part number</th><th>Description</th><th>Specification</th><th>Notes</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>'+(rows?'':'<div class="empty">No catalogue entries yet. Add the first component above.</div>')+'</div>';
+    '<div class="card"><table><thead><tr><th>Type</th><th>Part number</th><th>Description</th><th>Specification</th><th>Note/Orientation</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>'+(rows?'':'<div class="empty">No catalogue entries yet. Add the first component above.</div>')+'</div>';
   $("#cat_save").addEventListener("click",saveCatalogueItem);
   $("#cat_cancel").addEventListener("click",()=>{editingCatalogueId=null;renderCatalogue();});
   catalogueView.querySelectorAll("[data-catedit]").forEach(b=>b.addEventListener("click",()=>{const x=CATALOGUE.find(c=>c.id===b.dataset.catedit);if(!x)return;editingCatalogueId=x.id;renderCatalogue();$("#cat_type").value=x.type;$("#cat_part").value=x.partNumber;$("#cat_desc").value=x.description;$("#cat_spec").value=x.specification;$("#cat_notes").value=x.notes;}));
