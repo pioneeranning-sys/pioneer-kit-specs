@@ -11291,7 +11291,7 @@ function renderDetail(id){
       <div class="veh">${[k.manufacturer,k.model,k.variant,k.year].filter(Boolean).map(esc).join(' ')}</div>
       <div class="tags">
         ${k.productType?`<span class="pill">${esc(k.productType)}</span>`:''}
-        <span class="pill">${bagCount} bag${bagCount!==1?'s':''} · ${(k.lines||[]).length} line${(k.lines||[]).length!==1?'s':''}</span>
+        <span class="pill">${bagCount} bag${bagCount!==1?'s':''} · ${dlines.length} line${dlines.length!==1?'s':''}</span>
         ${k.rrp?`<span class="pill">£${esc(k.rrp)} RRP</span>`:''}
         ${k.active===false?`<span class="pill">Inactive</span>`:''}
       </div>
