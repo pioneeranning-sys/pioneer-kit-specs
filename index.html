@@ -11508,7 +11508,7 @@ function renderLines(){
         ${catalogueSelect(i,l,"f2adapter","adapter","Adapter")}
         <div class="field"><label>Supports / brackets</label><input data-l="${i}" data-k="supports" value="${esc(l.supports)}"></div>
         <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" data-l="${i}" data-k="adrBoots" ${l.adrBoots?'checked':''}> ADR boots</label></div>
-        <div class="field" style="grid-column:1/-1"><label>Line notes</label><textarea data-l="${i}" data-k="notes">${esc(l.notes)}</textarea></div>
+        <div class="field" style="grid-column:1/-1"><label>Line Notes and Orientation</label><textarea data-l="${i}" data-k="notes">${esc(l.notes)}</textarea></div>
       </div>`;
     wrap.appendChild(card);
   });
