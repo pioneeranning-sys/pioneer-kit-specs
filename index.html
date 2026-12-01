@@ -64,6 +64,7 @@
   .btn-red{background:var(--red);color:#fff}
   .btn-dark{background:var(--charcoal);color:#fff}
   .btn-sm{padding:8px 12px;font-size:13px;border-radius:8px}
+  .kit-doc-link{display:inline-flex;align-items:center;text-decoration:none;font-family:var(--body);font-weight:600;line-height:1;border:0;cursor:pointer}
 
   .app-layout{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 73px)}
   .app-nav{background:#fff;border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:73px;height:calc(100vh - 73px);align-self:start}
@@ -11281,6 +11282,7 @@ function renderDetail(id){
     <div class="crumbs noprint" style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
       <button class="btn-white btn-sm" data-back>‹ Back</button>
       <button class="btn-blue btn-sm" onclick="window.print()">Print</button>
+      ${k.instructionsUrl?'<a class="btn-green btn-sm kit-doc-link" href="'+esc(k.instructionsUrl)+'" target="_blank" rel="noopener">Fitting instructions (PDF)</a>':''}
       <button class="btn-dark btn-sm" data-editid="${k.id}">Edit</button>
     </div>
     <div class="detail-head">
@@ -11395,6 +11397,7 @@ function renderEdit(){
       <div class="field"><label>SKU</label><input id="f_sku" value="${esc(k.sku)}" placeholder="e.g. FBS-001"></div>
       <div class="field"><label>Specification collection</label><select id="f_ptype">${SPEC_CATEGORIES.map(c=>`<option value="${esc(c)}" ${categoryOf(k)===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
       <div class="field"><label>RRP <span class="hint">£, numbers only</span></label><input id="f_rrp" value="${esc(k.rrp)}" placeholder="89.70" inputmode="decimal"></div>
+      <div class="field"><label>Fitting instructions PDF URL</label><input id="f_instructionsUrl" value="${esc(k.instructionsUrl||'')}" placeholder="https://…"></div>
       <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" id="f_active" ${k.active!==false?'checked':''}> Active</label></div>
     </div>
 
@@ -11496,7 +11499,7 @@ function renderLines(){
 }
 function readForm(){
   DRAFT.sku=$('#f_sku').value.trim(); DRAFT.productType=$('#f_ptype').value;
-  DRAFT.rrp=$('#f_rrp').value.trim(); DRAFT.active=$('#f_active').checked;
+  DRAFT.rrp=$('#f_rrp').value.trim(); DRAFT.instructionsUrl=$('#f_instructionsUrl').value.trim(); DRAFT.active=$('#f_active').checked;
   DRAFT.manufacturer=$('#f_make').value.trim(); DRAFT.model=$('#f_model').value.trim();
   DRAFT.variant=$('#f_variant').value.trim(); DRAFT.year=$('#f_year').value.trim();
   DRAFT.notes=$('#f_notes').value;
