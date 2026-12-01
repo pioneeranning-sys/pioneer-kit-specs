@@ -11269,9 +11269,9 @@ function renderDetail(id){
       <td class="wrap">${esc(l.to)||'<span class="no">—</span>'}</td>
       <td>${esc(l.cutLength)}${l.cutLength?' mm':''}</td>
       <td class="fitcell">${f1}</td>
-      <td class="wrap">${[catalogueItemLabel(l.f1banjo),l.f1adapter?'Adapter: '+catalogueItemLabel(l.f1adapter):''].filter(Boolean).map(esc).join('<br>')||'<span class="no">—</span>'}</td>
+      <td class="wrap">${[catalogueItemPartNumber(l.f1banjo),l.f1adapter?'Adapter: '+catalogueItemPartNumber(l.f1adapter):''].filter(Boolean).map(esc).join('<br>')||'<span class="no">—</span>'}</td>
       <td class="fitcell">${f2}</td>
-      <td class="wrap">${[catalogueItemLabel(l.f2banjo),l.f2adapter?'Adapter: '+catalogueItemLabel(l.f2adapter):''].filter(Boolean).map(esc).join('<br>')||'<span class="no">—</span>'}</td>
+      <td class="wrap">${[catalogueItemPartNumber(l.f2banjo),l.f2adapter?'Adapter: '+catalogueItemPartNumber(l.f2adapter):''].filter(Boolean).map(esc).join('<br>')||'<span class="no">—</span>'}</td>
       <td>${esc(l.supports)||'<span class="no">—</span>'}</td>
       <td>${l.adrBoots?'<span class="yes">✔</span>':'<span class="no">✘</span>'}</td>
       <td class="wrap">${esc(l.notes)}</td>
@@ -11312,8 +11312,17 @@ function renderDetail(id){
     </div>`;
   show('detail');
 }
+function catalogueItemPartNumber(value){
+  if(!value)return "";
+  if(value.startsWith("cat:")){
+    const item=CATALOGUE.find(x=>x.id===value.slice(4));
+    return item?item.partNumber:value;
+  }
+  const label=value.startsWith("legacy:")?value.slice(7):value;
+  return label.split(/\s+[—–]\s+/)[0].trim();
+}
 function fitCell(part,angle,stem){
-  const p=catalogueItemLabel(part),st=catalogueItemLabel(stem);
+  const p=catalogueItemPartNumber(part),st=catalogueItemPartNumber(stem);
   if(!p && !angle && !st) return '<span class="no">—</span>';
   const extra=[angle?('Angle '+esc(angle)):'', st?('Stem '+esc(st)):'' ].filter(Boolean).join(' · ');
   return `<b>${esc(p)||'—'}</b>${extra?`<span>${extra}</span>`:''}`;
