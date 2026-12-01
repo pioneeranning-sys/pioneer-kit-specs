@@ -11329,9 +11329,14 @@ function fitCell(part,angle,stem){
 }
 
 let editingCatalogueId=null;
+function catalogueTypeLabel(type){
+  const key=String(type||"").trim().toLowerCase();
+  const labels={fitting:"Fitting",stem:"Stem",banjo:"Banjo bolt","banjo bolt":"Banjo bolt",adapter:"Adapter"};
+  return labels[key]||key.charAt(0).toUpperCase()+key.slice(1);
+}
 function renderCatalogue(){
   show("catalogue");
-  const rows=CATALOGUE.slice().sort((a,b)=>a.type.localeCompare(b.type)||a.partNumber.localeCompare(b.partNumber,undefined,{numeric:true})).map(x=>'<tr><td>'+esc(x.type)+'</td><td><b>'+esc(x.partNumber)+'</b></td><td>'+esc(x.description)+'</td><td>'+esc(x.specification)+'</td><td>'+esc(x.notes)+'</td><td><button class="btn-white btn-sm" data-catedit="'+esc(x.id)+'">Edit</button> <button class="btn-white btn-sm" data-catdel="'+esc(x.id)+'">Delete</button></td></tr>').join("");
+  const rows=CATALOGUE.slice().sort((a,b)=>a.type.localeCompare(b.type)||a.partNumber.localeCompare(b.partNumber,undefined,{numeric:true})).map(x=>'<tr><td>'+esc(catalogueTypeLabel(x.type))+'</td><td><b>'+esc(x.partNumber)+'</b></td><td>'+esc(x.description)+'</td><td>'+esc(x.specification)+'</td><td>'+esc(x.notes)+'</td><td><button class="btn-white btn-sm" data-catedit="'+esc(x.id)+'">Edit</button> <button class="btn-white btn-sm" data-catdel="'+esc(x.id)+'">Delete</button></td></tr>').join("");
   catalogueView.innerHTML='<div class="page-heading"><div><h2>Fittings catalogue</h2><p>Reusable components for kit entry: fittings, stems, banjo bolts and adapters.</p></div></div>'+
     '<div class="card" style="padding:18px;margin-bottom:18px"><div class="grid">'+
     '<div class="field"><label>Component type</label><select id="cat_type"><option value="fitting">Fitting</option><option value="stem">Stem</option><option value="banjo">Banjo bolt</option><option value="adapter">Adapter</option></select></div>'+
