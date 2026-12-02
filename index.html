@@ -137,6 +137,12 @@
   .notebox li{margin:2px 0}
 
   .spec-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .reference-images{background:var(--card,#1a2738);border:1px solid var(--line,#2b3b50);border-radius:14px;padding:16px;margin:0 0 18px}
+  .reference-images h3{margin:0 0 12px;font-size:18px;color:var(--ink)}
+  .reference-image-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+  .reference-image-link{display:flex;align-items:center;justify-content:center;min-height:120px;background:var(--page,#0d1420);border:1px solid var(--line,#2b3b50);border-radius:10px;overflow:hidden}
+  .reference-image-link img{display:block;width:100%;max-height:280px;object-fit:contain}
+  .reference-image-empty{margin:0;color:var(--muted);font-size:14px}
   table.spec thead th{background:var(--green-dark);font-size:13px}
   table.spec td{font-size:14px;white-space:nowrap}
   table.spec td.wrap{white-space:normal;min-width:160px}
@@ -11179,6 +11185,9 @@ function show(which){
 /* ------------------------------ list ------------------------------- */
 let currentTab = "Full brake systems";
 const SPEC_CATEGORIES=["Full brake systems","Flexi Line Kits","Clutch Lines","Turbo Oil Feeds","Fuel Lines","Diesel leak-off kits"];
+const REFERENCE_IMAGE_TYPES=["Flexi Line Kits","Clutch Lines","Turbo Oil Feeds"];
+const isReferenceImageType=type=>REFERENCE_IMAGE_TYPES.includes(type);
+const safeReferenceImageUrl=value=>{try{const u=new URL(String(value||"").trim());return (u.protocol==="https:"||u.protocol==="http:")?u.href:"";}catch(e){return "";}};
 const isFuel = k => /fuel/i.test(k.productType||"") || (k.sku||"").toUpperCase().startsWith("FLK");
 const categoryOf=k=>{const p=(k.productType||"").trim();if(/^(brake lines?|brake line kits)$/i.test(p))return "Full brake systems";return SPEC_CATEGORIES.find(c=>c.toLowerCase()===p.toLowerCase())||"Full brake systems";};
 function setActiveTab(){document.querySelectorAll('.module-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===currentTab));const title=$('#listTitle');if(title)title.textContent=currentTab==="Fuel Lines"?"Fuel line kits":currentTab;}
@@ -11236,6 +11245,12 @@ function renderList(){
 }
 
 /* ----------------------------- detail ----------------------------- */
+function renderReferenceGallery(k){
+  if(!isReferenceImageType(categoryOf(k)))return "";
+  const urls=(Array.isArray(k.referenceImages)?k.referenceImages:[]).map(safeReferenceImageUrl).filter(Boolean);
+  const content=urls.length?`<div class="reference-image-grid">${urls.map((url,i)=>`<a class="reference-image-link" href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="${esc(k.sku)} reference image ${i+1}" loading="lazy"></a>`).join("")}</div>`:`<p class="reference-image-empty">No reference images added. Use Edit to add image URLs.</p>`;
+  return `<div class="reference-images"><h3>Reference images</h3>${content}</div>`;
+}
 function renderDetail(id){
   CURRENT_DETAIL=id;
   const k = DATA.find(x=>x.id===id); if(!k) return show('list');
@@ -11298,6 +11313,7 @@ function renderDetail(id){
       ${noteLines.length?`<div class="notebox"><span class="bang">!</span><ul>${noteLines.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>`:''}
     </div>
     
+    ${renderReferenceGallery(k)}
     ${variants?`<div class="variant-buttons detail-variants"><button class="variant-button ${selectedVariant==='male'?'active':''}" data-specvariant="male">Male fittings</button><button class="variant-button ${selectedVariant==='female'?'active':''}" data-specvariant="female">Female fittings</button></div>`:''}
     <div class="card spec-wrap">
       <table class="spec">
@@ -11414,6 +11430,7 @@ function renderEdit(){
       <div class="field"><label>RRP <span class="hint">£, numbers only</span></label><input id="f_rrp" value="${esc(k.rrp)}" placeholder="89.70" inputmode="decimal"></div>
       <div class="field"><label>Fitting instructions PDF URL</label><input id="f_instructionsUrl" value="${esc(k.instructionsUrl||'')}" placeholder="https://…"></div>
       <div class="field"><label>Bag label PDF URL</label><input id="f_labelUrl" value="${esc(k.labelUrl||'')}" placeholder="https://…"></div>
+      <div class="field ${isReferenceImageType(categoryOf(k))?"":"hidden"}" id="referenceImagesField" style="grid-column:1/-1"><label>Reference images <span class="hint">one public image URL per line</span></label><textarea id="f_referenceImages" placeholder="Upload images to the public kit-documents bucket, then paste each image URL here">${esc((Array.isArray(k.referenceImages)?k.referenceImages:[]).join("\n"))}</textarea></div>
       <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" id="f_active" ${k.active!==false?'checked':''}> Active</label></div>
     </div>
 
@@ -11516,6 +11533,7 @@ function renderLines(){
 function readForm(){
   DRAFT.sku=$('#f_sku').value.trim(); DRAFT.productType=$('#f_ptype').value;
   DRAFT.rrp=$('#f_rrp').value.trim(); DRAFT.instructionsUrl=$('#f_instructionsUrl').value.trim(); DRAFT.labelUrl=$('#f_labelUrl').value.trim(); DRAFT.active=$('#f_active').checked;
+  DRAFT.referenceImages=$('#f_referenceImages').value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
   DRAFT.manufacturer=$('#f_make').value.trim(); DRAFT.model=$('#f_model').value.trim();
   DRAFT.variant=$('#f_variant').value.trim(); DRAFT.year=$('#f_year').value.trim();
   DRAFT.notes=$('#f_notes').value;
@@ -11535,7 +11553,7 @@ function saveDraft(){
 }
 
 /* --------------------------- interactions -------------------------- */
-editView.addEventListener('change',e=>{if(e.target.id==='f_twoVariants')toggleFittingVariants(e.target.checked);});
+editView.addEventListener('change',e=>{if(e.target.id==='f_twoVariants')toggleFittingVariants(e.target.checked);if(e.target.id==='f_ptype'){const field=$('#referenceImagesField');if(field)field.classList.toggle('hidden',!isReferenceImageType(e.target.value));}});
 $('#searchBox').addEventListener('input', renderList);
 document.querySelectorAll('.module-tab').forEach(t=>t.addEventListener('click',()=>{
   currentTab=t.dataset.tab;
