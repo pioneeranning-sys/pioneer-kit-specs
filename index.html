@@ -11259,9 +11259,10 @@ function renderReferenceGallery(k){
 function renderDetail(id){
   CURRENT_DETAIL=id;
   const k = DATA.find(x=>x.id===id); if(!k) return show('list');
-  const variants=isFullBrakeCategory(categoryOf(k))?k.fittingVariants:null;const selectedVariant=variants?CURRENT_SPEC_VARIANT:'standard';
+  const usesBags=isBagCollection(categoryOf(k));const variants=isFullBrakeCategory(categoryOf(k))?k.fittingVariants:null;const selectedVariant=variants?CURRENT_SPEC_VARIANT:'standard';
   const noteLines = (k.notes||"").split(/\n+/).filter(Boolean);
   const dlines = (variants?(variants[selectedVariant]||[]):(k.lines||[])).slice().sort((a,b)=>{
+    if(!usesBags)return 0;
     const ea=(a.bag||'').trim(), eb=(b.bag||'').trim();
     if(!ea&&!eb)return 0; if(!ea)return 1; if(!eb)return -1;
     const na=parseFloat(ea), nb=parseFloat(eb);
@@ -11274,7 +11275,7 @@ function renderDetail(id){
     const l=dlines[i];
     const bag=(l.bag||'').trim();
     const prevBag=i>0?(dlines[i-1].bag||'').trim():null;
-    const isStart = bag!==prevBag;
+    const isStart = usesBags&&bag!==prevBag;
     let bagCell="";
     if(isStart){
       let span=1; for(let j=i+1;j<dlines.length && (dlines[j].bag||'').trim()===bag;j++) span++;
@@ -11303,7 +11304,7 @@ function renderDetail(id){
       <button class="btn-white btn-sm" data-back>‹ Back</button>
       <button class="btn-blue btn-sm" onclick="window.print()">Print</button>
       ${k.instructionsUrl&&isFittingInstructionCategory(categoryOf(k))?'<a class="btn-green btn-sm kit-doc-link" href="'+esc(k.instructionsUrl)+'" target="_blank" rel="noopener">Fitting instructions (PDF)</a>':''}
-      ${k.labelUrl?'<a class="btn-green btn-sm kit-doc-link" href="'+esc(k.labelUrl)+'" target="_blank" rel="noopener">Bag label (PDF)</a>':''}
+      ${k.labelUrl&&usesBags?`<a class="btn-green btn-sm kit-doc-link" href="${esc(k.labelUrl)}" target="_blank" rel="noopener">Bag label (PDF)</a>`:""}
       <button class="btn-dark btn-sm" data-editid="${k.id}">Edit</button>
     </div>
     <div class="detail-head">
@@ -11311,7 +11312,7 @@ function renderDetail(id){
       <div class="veh">${[k.manufacturer,k.model,k.variant,k.year].filter(Boolean).map(esc).join(' ')}</div>
       <div class="tags">
         ${k.productType?`<span class="pill">${esc(k.productType)}</span>`:''}
-        <span class="pill">${bagCount} bag${bagCount!==1?'s':''} · ${dlines.length} line${dlines.length!==1?'s':''}</span>
+        <span class="pill">${usesBags?`${bagCount} bag${bagCount!==1?"s":""} · `:""}${dlines.length} line${dlines.length!==1?"s":""}</span>
         ${k.rrp?`<span class="pill">£${esc(k.rrp)} RRP</span>`:''}
         ${k.active===false?`<span class="pill">Inactive</span>`:''}
       </div>
@@ -11322,13 +11323,13 @@ function renderDetail(id){
     ${variants?`<div class="variant-buttons detail-variants"><button class="variant-button ${selectedVariant==='male'?'active':''}" data-specvariant="male">Male fittings</button><button class="variant-button ${selectedVariant==='female'?'active':''}" data-specvariant="female">Female fittings</button></div>`:''}
     <div class="card spec-wrap">
       <table class="spec">
-        <colgroup><col class="c-bag"><col><col><col><col class="c-cut"><col><col><col><col><col><col class="c-adr"><col></colgroup>
+        <colgroup>${usesBags?`<col class="c-bag">`:""}<col><col><col><col class="c-cut"><col><col><col><col><col><col class="c-adr"><col></colgroup>
         <thead><tr>
-          <th>Bag</th><th>Description</th><th>From</th><th>To</th><th>Cut</th>
+          ${usesBags?"<th>Bag</th>":""}<th>Description</th><th>From</th><th>To</th><th>Cut</th>
           <th>Fitting 1</th><th>Banjo bolt / adapter</th><th>Fitting 2</th><th>Banjo bolt / adapter</th>
           <th>Supports / brackets</th><th>ADR boots</th><th>Note /<br>Orientation</th>
         </tr></thead>
-        <tbody>${spec||'<tr><td colspan="12" class="empty">No lines added yet</td></tr>'}</tbody>
+        <tbody>${spec||'<tr><td colspan="${usesBags?12:11}" class="empty">No lines added yet</td></tr>'}</tbody>
       </table>
     </div>`;
   show('detail');
