@@ -11187,6 +11187,7 @@ let currentTab = "Full brake systems";
 const SPEC_CATEGORIES=["Full brake systems","Flexi Line Kits","Clutch Lines","Turbo Oil Feeds","Fuel Lines","Diesel leak-off kits"];
 const REFERENCE_IMAGE_TYPES=["Flexi Line Kits","Clutch Lines","Turbo Oil Feeds"];
 const isReferenceImageType=type=>REFERENCE_IMAGE_TYPES.includes(type);
+const isFullBrakeCategory=type=>type==="Full brake systems";
 const safeReferenceImageUrl=value=>{try{const u=new URL(String(value||"").trim());return (u.protocol==="https:"||u.protocol==="http:")?u.href:"";}catch(e){return "";}};
 const isFuel = k => /fuel/i.test(k.productType||"") || (k.sku||"").toUpperCase().startsWith("FLK");
 const categoryOf=k=>{const p=(k.productType||"").trim();if(/^(brake lines?|brake line kits)$/i.test(p))return "Full brake systems";return SPEC_CATEGORIES.find(c=>c.toLowerCase()===p.toLowerCase())||"Full brake systems";};
@@ -11254,7 +11255,7 @@ function renderReferenceGallery(k){
 function renderDetail(id){
   CURRENT_DETAIL=id;
   const k = DATA.find(x=>x.id===id); if(!k) return show('list');
-  const variants=k.fittingVariants;const selectedVariant=variants?CURRENT_SPEC_VARIANT:'standard';
+  const variants=isFullBrakeCategory(categoryOf(k))?k.fittingVariants:null;const selectedVariant=variants?CURRENT_SPEC_VARIANT:'standard';
   const noteLines = (k.notes||"").split(/\n+/).filter(Boolean);
   const dlines = (variants?(variants[selectedVariant]||[]):(k.lines||[])).slice().sort((a,b)=>{
     const ea=(a.bag||'').trim(), eb=(b.bag||'').trim();
@@ -11409,7 +11410,7 @@ function blankLine(){ return {bag:"",description:"",from:"",to:"",cutLength:"",
 function openEdit(id){
   DRAFT = id ? JSON.parse(JSON.stringify(DATA.find(x=>x.id===id))) : newKit();
   if(!DRAFT) return;
-  DRAFT_VARIANT=DRAFT.fittingVariants?'male':'standard';
+  DRAFT_VARIANT=isFullBrakeCategory(categoryOf(DRAFT))&&DRAFT.fittingVariants?'male':'standard';
   renderEdit();
   show('edit');
 }
@@ -11430,7 +11431,7 @@ function renderEdit(){
       <div class="field"><label>RRP <span class="hint">£, numbers only</span></label><input id="f_rrp" value="${esc(k.rrp)}" placeholder="89.70" inputmode="decimal"></div>
       <div class="field"><label>Fitting instructions PDF URL</label><input id="f_instructionsUrl" value="${esc(k.instructionsUrl||'')}" placeholder="https://…"></div>
       <div class="field"><label>Bag label PDF URL</label><input id="f_labelUrl" value="${esc(k.labelUrl||'')}" placeholder="https://…"></div>
-      <div class="field ${isReferenceImageType(categoryOf(k))?"":"hidden"}" id="referenceImagesField" style="grid-column:1/-1"><label>Reference images <span class="hint">one public image URL per line</span></label><textarea id="f_referenceImages" placeholder="Upload images to the public kit-documents bucket, then paste each image URL here">${esc((Array.isArray(k.referenceImages)?k.referenceImages:[]).join("\n"))}</textarea></div>
+      <div class="field ${isReferenceImageType(categoryOf(k))?"":"hidden"}" id="referenceImagesField" style="grid-column:1/-1"><label>Reference images <span class="hint">one public image URL per line</span></label><a class="btn-white btn-sm" href="https://supabase.com/dashboard/project/rumawmwdowdilegxopcg/storage/files/buckets/kit-reference-images" target="_blank" rel="noopener">Upload image</a><span class="hint">Upload JPG, PNG or WebP (max 10 MB), then paste its public URL below.</span><textarea id="f_referenceImages" placeholder="Paste public image URL(s), one per line">${esc((Array.isArray(k.referenceImages)?k.referenceImages:[]).join("\n"))}</textarea></div>
       <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" id="f_active" ${k.active!==false?'checked':''}> Active</label></div>
     </div>
 
@@ -11443,11 +11444,11 @@ function renderEdit(){
       <div class="field" style="grid-column:1/-1"><label>Notes / OE replacements <span class="hint">one per line — shows in the info box</span></label><textarea id="f_notes">${esc(k.notes)}</textarea></div>
     </div>
 
-    <div class="section-bar">Fitting options</div><div class="variant-panel">
+    <div id="fittingOptionsSection" class="${isFullBrakeCategory(categoryOf(k))?"":"hidden"}"><div class="section-bar">Fitting options</div><div class="variant-panel">
       <label class="check"><input type="checkbox" id="f_twoVariants" ${k.fittingVariants?'checked':''}> This kit has male and female fitting versions</label>
       <div class="variant-caption">Keep the line layout together, then enter fitting details separately for each version.</div>
       ${k.fittingVariants?'<div class="variant-buttons"><button class="variant-button '+(DRAFT_VARIANT==='male'?'active':'')+'" data-fitvariant="male">Male fittings</button><button class="variant-button '+(DRAFT_VARIANT==='female'?'active':'')+'" data-fitvariant="female">Female fittings</button></div>':''}
-    </div><div class="section-bar">Lines
+    </div></div><div class="section-bar">Lines
       <span class="lc-tools">
         <input id="lineCount" type="number" min="1" max="30" inputmode="numeric" placeholder="bags" value="${activeLines().length||''}">
         <button class="btn-white btn-sm" data-setlines>Set rows</button>
@@ -11553,7 +11554,7 @@ function saveDraft(){
 }
 
 /* --------------------------- interactions -------------------------- */
-editView.addEventListener('change',e=>{if(e.target.id==='f_twoVariants')toggleFittingVariants(e.target.checked);if(e.target.id==='f_ptype'){const field=$('#referenceImagesField');if(field)field.classList.toggle('hidden',!isReferenceImageType(e.target.value));}});
+editView.addEventListener('change',e=>{if(e.target.id==='f_twoVariants')toggleFittingVariants(e.target.checked);if(e.target.id==='f_ptype'){const field=$('#referenceImagesField');if(field)field.classList.toggle('hidden',!isReferenceImageType(e.target.value));const fittings=$('#fittingOptionsSection');if(fittings)fittings.classList.toggle('hidden',!isFullBrakeCategory(e.target.value));}});
 $('#searchBox').addEventListener('input', renderList);
 document.querySelectorAll('.module-tab').forEach(t=>t.addEventListener('click',()=>{
   currentTab=t.dataset.tab;
