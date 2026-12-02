@@ -11481,6 +11481,7 @@ function setLineCount(){
 }
 function renderLines(){
   syncOtherVariantLayout();
+  const usesBags=isBagCollection(categoryOf(DRAFT));
   const wrap=$('#linesWrap');wrap.innerHTML="";
   const lines=activeLines();
   lines.sort((a,b)=>{
@@ -11495,7 +11496,7 @@ function renderLines(){
   lines.forEach((l,i)=>{
     const _bag=(l.bag||'').trim(),_bkey=_bag||'—';
     const _prev=i>0?((lines[i-1].bag||'').trim()||'—'):null;
-    if(_bkey!==_prev){
+    if(usesBags&&_bkey!==_prev){
       const band=document.createElement('div');band.className='bagband';
       band.innerHTML=`<span class="bagband-t">${_bag?('BAG '+esc(_bag)):'No bag number yet'}<em>${bagCounts[_bkey]} line${bagCounts[_bkey]!==1?'s':''}</em></span>`+(_bag?`<button class="btn-green btn-sm" data-addbagline="${i}">+ Add line to bag ${esc(_bag)}</button>`:'');
       wrap.appendChild(band);
@@ -11503,7 +11504,7 @@ function renderLines(){
     bagSeen[_bkey]=(bagSeen[_bkey]||0)+1;const _pos=bagSeen[_bkey];
     const card=document.createElement('div');card.className='linecard';
     card.innerHTML=`
-      <div class="lc-bar">${_bag?('Bag '+esc(_bag)+' · line '+_pos+' of '+bagCounts[_bkey]):('Line '+(i+1))}
+      <div class="lc-bar">${usesBags?(_bag?("Bag "+esc(_bag)+" · line "+_pos+" of "+bagCounts[_bkey]):("Line "+(i+1))):("Line "+(i+1))}
         <span>
           <button class="iconbtn" data-mv="${i}" data-dir="-1" title="Move up" ${i===0?'disabled style=opacity:.3':''}><svg viewBox="0 0 24 24"><path d="M7 14l5-5 5 5z"/></svg></button>
           <button class="iconbtn" data-mv="${i}" data-dir="1" title="Move down" ${i===lines.length-1?'disabled style=opacity:.3':''}><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg></button>
@@ -11511,7 +11512,7 @@ function renderLines(){
         </span>
       </div>
       <div class="grid">
-        <div class="field"><label>Bag number</label><input data-l="${i}" data-k="bag" value="${esc(l.bag)}" placeholder="1"></div>
+        ${usesBags?`<div class="field"><label>Bag number</label><input data-l="${i}" data-k="bag" value="${esc(l.bag)}" placeholder="1"></div>`:""}
         <div class="field"><label>Description</label><input data-l="${i}" data-k="description" value="${esc(l.description)}" placeholder="Front Right"></div>
         <div class="field"><label>From</label><input data-l="${i}" data-k="from" value="${esc(l.from)}" placeholder="Chassis"></div>
         <div class="field"><label>To</label><input data-l="${i}" data-k="to" value="${esc(l.to)}" placeholder="Hub bracket"></div>
