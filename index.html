@@ -11329,7 +11329,7 @@ function renderDetail(id){
           <th>Fitting 1</th><th>Banjo bolt / adapter</th><th>Fitting 2</th><th>Banjo bolt / adapter</th>
           <th>Supports / brackets</th><th>ADR boots</th><th>Note /<br>Orientation</th>
         </tr></thead>
-        <tbody>${spec||'<tr><td colspan="${usesBags?12:11}" class="empty">No lines added yet</td></tr>'}</tbody>
+        <tbody>${spec||`<tr><td colspan="${usesBags?12:11}" class="empty">No lines added yet</td></tr>`}</tbody>
       </table>
     </div>`;
   show('detail');
@@ -11435,7 +11435,7 @@ function renderEdit(){
       <div class="field"><label>Specification collection</label><select id="f_ptype">${SPEC_CATEGORIES.map(c=>`<option value="${esc(c)}" ${categoryOf(k)===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
       <div class="field"><label>RRP <span class="hint">£, numbers only</span></label><input id="f_rrp" value="${esc(k.rrp)}" placeholder="89.70" inputmode="decimal"></div>
       <div class="field ${isFittingInstructionCategory(categoryOf(k))?"":"hidden"}" id="fittingInstructionsField"><label>Fitting instructions PDF URL</label><input id="f_instructionsUrl" value="${esc(k.instructionsUrl||'')}" placeholder="https://…"></div>
-      <div class="field"><label>Bag label PDF URL</label><input id="f_labelUrl" value="${esc(k.labelUrl||'')}" placeholder="https://…"></div>
+      <div class="field ${isBagCollection(categoryOf(k))?"":"hidden"}" id="bagLabelField"><label>Bag label PDF URL</label><input id="f_labelUrl" value="${esc(k.labelUrl||'')}" placeholder="https://…"></div>
       <div class="field ${isReferenceImageType(categoryOf(k))?"":"hidden"}" id="referenceImagesField" style="grid-column:1/-1"><label>Reference images <span class="hint">one public image URL per line</span></label><div class="reference-upload-row"><a class="btn-white btn-sm reference-upload-link" href="https://supabase.com/dashboard/project/rumawmwdowdilegxopcg/storage/files/buckets/kit-reference-images" target="_blank" rel="noopener">Upload image</a><span class="hint">Upload JPG, PNG or WebP (max 10 MB), then paste its public URL below.</span></div><textarea id="f_referenceImages" placeholder="Paste public image URL(s), one per line">${esc((Array.isArray(k.referenceImages)?k.referenceImages:[]).join("\n"))}</textarea></div>
       <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" id="f_active" ${k.active!==false?'checked':''}> Active</label></div>
     </div>
@@ -11560,7 +11560,7 @@ function saveDraft(){
 }
 
 /* --------------------------- interactions -------------------------- */
-editView.addEventListener('change',e=>{if(e.target.id==='f_twoVariants')toggleFittingVariants(e.target.checked);if(e.target.id==='f_ptype'){const field=$('#referenceImagesField');if(field)field.classList.toggle('hidden',!isReferenceImageType(e.target.value));const fittings=$('#fittingOptionsSection');if(fittings)fittings.classList.toggle('hidden',!isFullBrakeCategory(e.target.value));const instructions=$('#fittingInstructionsField');if(instructions)instructions.classList.toggle('hidden',!isFittingInstructionCategory(e.target.value));}});
+editView.addEventListener('change',e=>{if(e.target.id==='f_twoVariants')toggleFittingVariants(e.target.checked);if(e.target.id==='f_ptype'){readForm();const bagLabel=$('#bagLabelField');if(bagLabel)bagLabel.classList.toggle('hidden',!isBagCollection(e.target.value));const field=$('#referenceImagesField');if(field)field.classList.toggle('hidden',!isReferenceImageType(e.target.value));const fittings=$('#fittingOptionsSection');if(fittings)fittings.classList.toggle('hidden',!isFullBrakeCategory(e.target.value));const instructions=$('#fittingInstructionsField');if(instructions)instructions.classList.toggle('hidden',!isFittingInstructionCategory(e.target.value));renderLines();}});
 $('#searchBox').addEventListener('input', renderList);
 document.querySelectorAll('.module-tab').forEach(t=>t.addEventListener('click',()=>{
   currentTab=t.dataset.tab;
