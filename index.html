@@ -11448,7 +11448,7 @@ function renderEdit(){
       <div class="field"><label>Specification collection</label><select id="f_ptype">${SPEC_CATEGORIES.map(c=>`<option value="${esc(c)}" ${categoryOf(k)===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
       <div class="field"><label>RRP <span class="hint">£, numbers only</span></label><input id="f_rrp" value="${esc(k.rrp)}" placeholder="89.70" inputmode="decimal"></div>
       <div class="field ${isFittingInstructionCategory(categoryOf(k))?"":"hidden"}" id="fittingInstructionsField"><label>Fitting instructions PDF URL</label><input id="f_instructionsUrl" value="${esc(k.instructionsUrl||'')}" placeholder="https://…"></div>
-      <div class="field"><label id="labelUrlCaption">${isBagCollection(categoryOf(k))?"Bag label":"Kit label"} PDF URL</label><input id="f_labelUrl" value="${esc(k.labelUrl||'')}" placeholder="https://…"></div>
+      <div class="field" style="grid-column:1/-1"><label id="labelUrlCaption">${isBagCollection(categoryOf(k))?"Bag label":"Kit label"} PDF URL</label><input id="f_labelUrl" value="${esc(k.labelUrl||'')}" placeholder="https://…"><div class="reference-upload-row label-management-row"><a id="openCurrentLabel" class="btn-white btn-sm reference-upload-link ${safeReferenceImageUrl(k.labelUrl)?"":"hidden"}" href="${esc(safeReferenceImageUrl(k.labelUrl)||"#")}" target="_blank" rel="noopener">Open current label</a><button type="button" class="btn-white btn-sm" data-label-clear>Remove label from kit</button><a class="btn-white btn-sm reference-upload-link" href="https://supabase.com/dashboard/project/rumawmwdowdilegxopcg/storage/files/buckets/kit-documents?path=Instructions%2FLabels" target="_blank" rel="noopener">Upload / replace PDF</a><span class="hint">After uploading, paste the file’s public URL above and save the kit.</span></div></div>
       <div class="field ${isReferenceImageType(categoryOf(k))?"":"hidden"}" id="referenceImagesField" style="grid-column:1/-1"><label>Reference images <span class="hint">one public image URL per line</span></label><div class="reference-upload-row"><a class="btn-white btn-sm reference-upload-link" href="https://supabase.com/dashboard/project/rumawmwdowdilegxopcg/storage/files/buckets/kit-reference-images" target="_blank" rel="noopener">Upload image</a><span class="hint">Upload JPG, PNG or WebP (max 10 MB), then paste its public URL below.</span></div><textarea id="f_referenceImages" placeholder="Paste public image URL(s), one per line">${esc((Array.isArray(k.referenceImages)?k.referenceImages:[]).join("\n"))}</textarea></div>
       <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" id="f_active" ${k.active!==false?'checked':''}> Active</label></div>
     </div>
@@ -11607,7 +11607,7 @@ $('#addBtn').addEventListener('click', ()=>openEdit(null));
 $('#homeLogo').addEventListener('click', ()=>{ renderList(); show('list'); });
 
 document.addEventListener('click', e=>{
-  const t=e.target.closest('[data-open],[data-edit],[data-editid],[data-del],[data-dup],[data-back],[data-cancel],[data-save],[data-addline],[data-addbagline],[data-rmline],[data-mv],[data-setlines],[data-addpart],[data-rmpart],[data-fitvariant],[data-specvariant]');
+  const t=e.target.closest('[data-open],[data-edit],[data-editid],[data-del],[data-dup],[data-back],[data-cancel],[data-save],[data-label-clear],[data-addline],[data-addbagline],[data-rmline],[data-mv],[data-setlines],[data-addpart],[data-rmpart],[data-fitvariant],[data-specvariant]');
   if(!t) return;
   if(t.dataset.open!=null){CURRENT_SPEC_VARIANT='male';return renderDetail(t.dataset.open);}
   if(t.dataset.specvariant!=null){CURRENT_SPEC_VARIANT=t.dataset.specvariant;return renderDetail(CURRENT_DETAIL);}
@@ -11619,6 +11619,7 @@ document.addEventListener('click', e=>{
   if(t.dataset.back!=null){ renderList(); return show('list'); }
   if(t.dataset.cancel!=null){ renderList(); return show('list'); }
   if(t.dataset.save!=null) return saveDraft();
+  if(t.dataset.labelClear!=null){const input=$('#f_labelUrl');if(input){input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));toast('Label removed from kit — save to keep the change');}return;}
   if(t.dataset.setlines!=null) return setLineCount();
   if(t.dataset.addpart!=null){ readForm(); (DRAFT.parts||(DRAFT.parts=[])).push(blankPart()); renderParts(); return; }
   if(t.dataset.rmpart!=null){ readForm(); DRAFT.parts.splice(+t.dataset.rmpart,1); renderParts(); return; }
@@ -11633,6 +11634,7 @@ document.addEventListener('click', e=>{
 editView.addEventListener('change',e=>{const el=e.target;if(el.dataset.part!=null){const p=(DRAFT.parts||[])[+el.dataset.part];if(p)p[el.dataset.k]=el.value;}});
 editView.addEventListener('input', e=>{
   const el=e.target;
+  if(el.id==='f_labelUrl'){const link=$('#openCurrentLabel');const safe=safeReferenceImageUrl(el.value);if(link){link.href=safe||'#';link.classList.toggle('hidden',!safe);}return;}
   if(el.dataset.part!=null){const p=(DRAFT.parts||[])[+el.dataset.part];if(p)p[el.dataset.k]=el.value;return;}
   if(el.dataset.l==null) return;
   const l=activeLines()[+el.dataset.l]; if(!l) return;
@@ -11779,7 +11781,7 @@ $('#importFile').addEventListener('change', e=>{
 let toastT;
 function toast(msg){ const el=$('#toast'); el.textContent=msg; el.classList.add('show');
   clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),2200); }
-setDashboardActive(); renderDashboard(); show('dashboard'); updateBackupBar(); initCloud();
+setDashboardActive();renderDashboard();show('dashboard'); updateBackupBar(); initCloud();
 try{ var _ic=document.querySelector('link[rel="apple-touch-icon"]').href;
   var _mf={name:'Pioneer Kit Specs',short_name:'Kit Specs',start_url:'.',scope:'.',display:'standalone',background_color:'#ffffff',theme_color:'#46b31a',icons:[{src:_ic,sizes:'512x512',type:'image/png',purpose:'any'}]};
   var _ml=document.getElementById('manifestLink'); if(_ml){ _ml.href=URL.createObjectURL(new Blob([JSON.stringify(_mf)],{type:'application/json'})); }
