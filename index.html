@@ -11191,6 +11191,7 @@ const REFERENCE_IMAGE_TYPES=["Flexi Line Kits","Clutch Lines","Turbo Oil Feeds"]
 const isReferenceImageType=type=>REFERENCE_IMAGE_TYPES.includes(type);
 const isFittingInstructionCategory=type=>type==="Full brake systems"||type==="Fuel Lines";
 const isFullBrakeCategory=type=>type==="Full brake systems";
+const isBagCollection=type=>type==="Full brake systems"||type==="Fuel Lines";
 const safeReferenceImageUrl=value=>{try{const u=new URL(String(value||"").trim());return (u.protocol==="https:"||u.protocol==="http:")?u.href:"";}catch(e){return "";}};
 const isFuel = k => /fuel/i.test(k.productType||"") || (k.sku||"").toUpperCase().startsWith("FLK");
 const categoryOf=k=>{const p=(k.productType||"").trim();if(/^(brake lines?|brake line kits)$/i.test(p))return "Full brake systems";return SPEC_CATEGORIES.find(c=>c.toLowerCase()===p.toLowerCase())||"Full brake systems";};
@@ -11453,7 +11454,7 @@ function renderEdit(){
       ${k.fittingVariants?'<div class="variant-buttons"><button class="variant-button '+(DRAFT_VARIANT==='male'?'active':'')+'" data-fitvariant="male">Male fittings</button><button class="variant-button '+(DRAFT_VARIANT==='female'?'active':'')+'" data-fitvariant="female">Female fittings</button></div>':''}
     </div></div><div class="section-bar">Lines
       <span class="lc-tools">
-        <input id="lineCount" type="number" min="1" max="30" inputmode="numeric" placeholder="bags" value="${activeLines().length||''}">
+        <input id="lineCount" type="number" min="1" max="30" inputmode="numeric" placeholder="lines" value="${activeLines().length||''}">
         <button class="btn-white btn-sm" data-setlines>Set rows</button>
         <button class="btn-green btn-sm" data-addline>+ Add line</button>
       </span></div>
@@ -11468,14 +11469,14 @@ function setLineCount(){
   readForm();
   const lines=activeLines();
   let n=parseInt(($('#lineCount')||{}).value,10);
-  if(!n||n<1){toast('Enter how many bags this kit has');return;}
+  if(!n||n<1){toast("Enter how many lines this kit has");return;}
   if(n>30)n=30;
   if(n<lines.length){
     const losing=lines.slice(n).some(l=>Object.entries(l).some(([k,v])=>k!=='bag'&&k!=='adrBoots'&&v));
     if(losing&&!confirm('Reduce to '+n+' lines? Rows below '+n+' that already have data will be removed.'))return;
     lines.splice(n);
   }else while(lines.length<n)lines.push(blankLine());
-  lines.forEach((l,i)=>{if(!l.bag)l.bag=String(i+1);});
+  if(isBagCollection(categoryOf(DRAFT)))lines.forEach((l,i)=>{if(!l.bag)l.bag=String(i+1);});
   renderLines();
 }
 function renderLines(){
