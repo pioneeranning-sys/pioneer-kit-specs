@@ -11371,23 +11371,23 @@ function catalogueTypeLabel(type){
 }
 function renderCatalogue(){
   show("catalogue");
-  const rows=CATALOGUE.slice().sort((a,b)=>a.type.localeCompare(b.type)||a.partNumber.localeCompare(b.partNumber,undefined,{numeric:true})).map(x=>'<tr><td>'+esc(catalogueTypeLabel(x.type))+'</td><td><b>'+esc(x.partNumber)+'</b></td><td>'+esc(x.description)+'</td><td>'+esc(x.specification)+'</td><td>'+esc(x.notes)+'</td><td><button class="btn-white btn-sm" data-catedit="'+esc(x.id)+'">Edit</button> <button class="btn-white btn-sm" data-catdel="'+esc(x.id)+'">Delete</button></td></tr>').join("");
+  const rows=CATALOGUE.slice().sort((a,b)=>a.type.localeCompare(b.type)||a.partNumber.localeCompare(b.partNumber,undefined,{numeric:true})).map(x=>'<tr><td>'+esc(catalogueTypeLabel(x.type))+'</td><td><b>'+esc(x.partNumber)+'</b></td><td>'+esc(x.description)+'</td><td>'+esc(x.specification)+'</td><td><button class="btn-white btn-sm" data-catedit="'+esc(x.id)+'">Edit</button> <button class="btn-white btn-sm" data-catdel="'+esc(x.id)+'">Delete</button></td></tr>').join("");
   catalogueView.innerHTML='<div class="page-heading"><div><h2>Fittings catalogue</h2><p>Reusable components for kit entry: fittings, stems, banjo bolts and adapters.</p></div></div>'+
     '<div class="card" style="padding:18px;margin-bottom:18px"><div class="grid">'+
     '<div class="field"><label>Component type</label><select id="cat_type"><option value="fitting">Fitting</option><option value="stem">Stem</option><option value="banjo">Banjo bolt</option><option value="adapter">Adapter</option></select></div>'+
     '<div class="field"><label>Part number / reference</label><input id="cat_part" placeholder="e.g. H669-31"></div>'+
     '<div class="field"><label>Description</label><input id="cat_desc" placeholder="Name shown in kit dropdowns"></div>'+
     '<div class="field"><label>Specification / details</label><input id="cat_spec" placeholder="Thread, size, material or angle"></div>'+
-    '<div class="field" style="grid-column:1/-1"><label>Note/Orientation</label><textarea id="cat_notes"></textarea></div></div>'+
+    '</div>'+
     '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn-green" id="cat_save">'+(editingCatalogueId?'Save changes':'Add to catalogue')+'</button><button class="btn-white" id="cat_cancel" '+(editingCatalogueId?'':'style="display:none"')+'>Cancel edit</button><span class="count" style="align-self:center">'+CATALOGUE.length+' catalogue entries</span></div></div>'+
-    '<div class="card"><table><thead><tr><th>Type</th><th>Part number</th><th>Description</th><th>Specification</th><th>Note/Orientation</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>'+(rows?'':'<div class="empty">No catalogue entries yet. Add the first component above.</div>')+'</div>';
+    '<div class="card"><table><thead><tr><th>Type</th><th>Part number</th><th>Description</th><th>Specification</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>'+(rows?'':'<div class="empty">No catalogue entries yet. Add the first component above.</div>')+'</div>';
   $("#cat_save").addEventListener("click",saveCatalogueItem);
   $("#cat_cancel").addEventListener("click",()=>{editingCatalogueId=null;renderCatalogue();});
-  catalogueView.querySelectorAll("[data-catedit]").forEach(b=>b.addEventListener("click",()=>{const x=CATALOGUE.find(c=>c.id===b.dataset.catedit);if(!x)return;editingCatalogueId=x.id;renderCatalogue();$("#cat_type").value=x.type;$("#cat_part").value=x.partNumber;$("#cat_desc").value=x.description;$("#cat_spec").value=x.specification;$("#cat_notes").value=x.notes;}));
+  catalogueView.querySelectorAll("[data-catedit]").forEach(b=>b.addEventListener("click",()=>{const x=CATALOGUE.find(c=>c.id===b.dataset.catedit);if(!x)return;editingCatalogueId=x.id;renderCatalogue();$("#cat_type").value=x.type;$("#cat_part").value=x.partNumber;$("#cat_desc").value=x.description;$("#cat_spec").value=x.specification;}));
   catalogueView.querySelectorAll("[data-catdel]").forEach(b=>b.addEventListener("click",()=>{const x=CATALOGUE.find(c=>c.id===b.dataset.catdel);if(!x||!confirm("Delete "+x.partNumber+" from the catalogue? Existing kit records keep their saved reference."))return;const ref="cat:"+x.id;const fallback="legacy:"+x.partNumber+(x.description?" — "+x.description:"");for(const k of DATA){const groups=[k.lines||[],...Object.values(k.fittingVariants||{})];for(const lines of groups)for(const line of lines)for(const key of ["f1part","f1stem","f1banjo","f1adapter","f2part","f2stem","f2banjo","f2adapter"])if(line[key]===ref)line[key]=fallback;cloudSaveKit(k);}persist();CATALOGUE=CATALOGUE.filter(c=>c.id!==x.id);if(editingCatalogueId===x.id)editingCatalogueId=null;cloudSaveCatalogue();renderCatalogue();renderList();}));
 }
 function saveCatalogueItem(){
-  const x={id:editingCatalogueId||uid(),type:$("#cat_type").value,partNumber:$("#cat_part").value.trim(),description:$("#cat_desc").value.trim(),specification:$("#cat_spec").value.trim(),notes:$("#cat_notes").value.trim()};
+  const x={id:editingCatalogueId||uid(),type:$("#cat_type").value,partNumber:$("#cat_part").value.trim(),description:$("#cat_desc").value.trim(),specification:$("#cat_spec").value.trim()};
   if(!x.partNumber){toast("Enter a part number or reference");$("#cat_part").focus();return;}
   const i=CATALOGUE.findIndex(c=>c.id===x.id);if(i>=0)CATALOGUE[i]=x;else CATALOGUE.push(x);
   editingCatalogueId=null;cloudSaveCatalogue();renderCatalogue();renderList();toast("Catalogue saved");
