@@ -139,6 +139,8 @@
   .spec-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .reference-images{background:var(--card,#1a2738);border:1px solid var(--line,#2b3b50);border-radius:14px;padding:16px;margin:0 0 18px}
   .reference-images h3{margin:0 0 12px;font-size:18px;color:var(--ink)}
+  .reference-upload-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:5px 0 8px}
+  .reference-upload-link{display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--line);white-space:nowrap}
   .reference-image-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
   .reference-image-link{display:flex;align-items:center;justify-content:center;min-height:120px;background:var(--page,#0d1420);border:1px solid var(--line,#2b3b50);border-radius:10px;overflow:hidden}
   .reference-image-link img{display:block;width:100%;max-height:280px;object-fit:contain}
@@ -11187,6 +11189,7 @@ let currentTab = "Full brake systems";
 const SPEC_CATEGORIES=["Full brake systems","Flexi Line Kits","Clutch Lines","Turbo Oil Feeds","Fuel Lines","Diesel leak-off kits"];
 const REFERENCE_IMAGE_TYPES=["Flexi Line Kits","Clutch Lines","Turbo Oil Feeds"];
 const isReferenceImageType=type=>REFERENCE_IMAGE_TYPES.includes(type);
+const isFlexiLineCategory=type=>type==="Flexi Line Kits";
 const isFullBrakeCategory=type=>type==="Full brake systems";
 const safeReferenceImageUrl=value=>{try{const u=new URL(String(value||"").trim());return (u.protocol==="https:"||u.protocol==="http:")?u.href:"";}catch(e){return "";}};
 const isFuel = k => /fuel/i.test(k.productType||"") || (k.sku||"").toUpperCase().startsWith("FLK");
@@ -11298,7 +11301,7 @@ function renderDetail(id){
     <div class="crumbs noprint" style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
       <button class="btn-white btn-sm" data-back>‹ Back</button>
       <button class="btn-blue btn-sm" onclick="window.print()">Print</button>
-      ${k.instructionsUrl?'<a class="btn-green btn-sm kit-doc-link" href="'+esc(k.instructionsUrl)+'" target="_blank" rel="noopener">Fitting instructions (PDF)</a>':''}
+      ${k.instructionsUrl&&!isFlexiLineCategory(categoryOf(k))?'<a class="btn-green btn-sm kit-doc-link" href="'+esc(k.instructionsUrl)+'" target="_blank" rel="noopener">Fitting instructions (PDF)</a>':''}
       ${k.labelUrl?'<a class="btn-green btn-sm kit-doc-link" href="'+esc(k.labelUrl)+'" target="_blank" rel="noopener">Bag label (PDF)</a>':''}
       <button class="btn-dark btn-sm" data-editid="${k.id}">Edit</button>
     </div>
@@ -11429,9 +11432,9 @@ function renderEdit(){
       <div class="field"><label>SKU</label><input id="f_sku" value="${esc(k.sku)}" placeholder="e.g. FBS-001"></div>
       <div class="field"><label>Specification collection</label><select id="f_ptype">${SPEC_CATEGORIES.map(c=>`<option value="${esc(c)}" ${categoryOf(k)===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
       <div class="field"><label>RRP <span class="hint">£, numbers only</span></label><input id="f_rrp" value="${esc(k.rrp)}" placeholder="89.70" inputmode="decimal"></div>
-      <div class="field"><label>Fitting instructions PDF URL</label><input id="f_instructionsUrl" value="${esc(k.instructionsUrl||'')}" placeholder="https://…"></div>
+      <div class="field ${isFlexiLineCategory(categoryOf(k))?"hidden":""}" id="fittingInstructionsField"><label>Fitting instructions PDF URL</label><input id="f_instructionsUrl" value="${esc(k.instructionsUrl||'')}" placeholder="https://…"></div>
       <div class="field"><label>Bag label PDF URL</label><input id="f_labelUrl" value="${esc(k.labelUrl||'')}" placeholder="https://…"></div>
-      <div class="field ${isReferenceImageType(categoryOf(k))?"":"hidden"}" id="referenceImagesField" style="grid-column:1/-1"><label>Reference images <span class="hint">one public image URL per line</span></label><a class="btn-white btn-sm" href="https://supabase.com/dashboard/project/rumawmwdowdilegxopcg/storage/files/buckets/kit-reference-images" target="_blank" rel="noopener">Upload image</a><span class="hint">Upload JPG, PNG or WebP (max 10 MB), then paste its public URL below.</span><textarea id="f_referenceImages" placeholder="Paste public image URL(s), one per line">${esc((Array.isArray(k.referenceImages)?k.referenceImages:[]).join("\n"))}</textarea></div>
+      <div class="field ${isReferenceImageType(categoryOf(k))?"":"hidden"}" id="referenceImagesField" style="grid-column:1/-1"><label>Reference images <span class="hint">one public image URL per line</span></label><div class="reference-upload-row"><a class="btn-white btn-sm reference-upload-link" href="https://supabase.com/dashboard/project/rumawmwdowdilegxopcg/storage/files/buckets/kit-reference-images" target="_blank" rel="noopener">Upload image</a><span class="hint">Upload JPG, PNG or WebP (max 10 MB), then paste its public URL below.</span></div><textarea id="f_referenceImages" placeholder="Paste public image URL(s), one per line">${esc((Array.isArray(k.referenceImages)?k.referenceImages:[]).join("\n"))}</textarea></div>
       <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" id="f_active" ${k.active!==false?'checked':''}> Active</label></div>
     </div>
 
@@ -11554,7 +11557,7 @@ function saveDraft(){
 }
 
 /* --------------------------- interactions -------------------------- */
-editView.addEventListener('change',e=>{if(e.target.id==='f_twoVariants')toggleFittingVariants(e.target.checked);if(e.target.id==='f_ptype'){const field=$('#referenceImagesField');if(field)field.classList.toggle('hidden',!isReferenceImageType(e.target.value));const fittings=$('#fittingOptionsSection');if(fittings)fittings.classList.toggle('hidden',!isFullBrakeCategory(e.target.value));}});
+editView.addEventListener('change',e=>{if(e.target.id==='f_twoVariants')toggleFittingVariants(e.target.checked);if(e.target.id==='f_ptype'){const field=$('#referenceImagesField');if(field)field.classList.toggle('hidden',!isReferenceImageType(e.target.value));const fittings=$('#fittingOptionsSection');if(fittings)fittings.classList.toggle('hidden',!isFullBrakeCategory(e.target.value));const instructions=$('#fittingInstructionsField');if(instructions)instructions.classList.toggle('hidden',isFlexiLineCategory(e.target.value));}});
 $('#searchBox').addEventListener('input', renderList);
 document.querySelectorAll('.module-tab').forEach(t=>t.addEventListener('click',()=>{
   currentTab=t.dataset.tab;
