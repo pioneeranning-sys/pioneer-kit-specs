@@ -11779,7 +11779,7 @@ $('#importFile').addEventListener('change', e=>{
 let toastT;
 function toast(msg){ const el=$('#toast'); el.textContent=msg; el.classList.add('show');
   clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),2200); }
-setActiveTab();renderList(); show('list'); updateBackupBar(); initCloud();
+setDashboardActive(); renderDashboard(); show('dashboard'); updateBackupBar(); initCloud();
 try{ var _ic=document.querySelector('link[rel="apple-touch-icon"]').href;
   var _mf={name:'Pioneer Kit Specs',short_name:'Kit Specs',start_url:'.',scope:'.',display:'standalone',background_color:'#ffffff',theme_color:'#46b31a',icons:[{src:_ic,sizes:'512x512',type:'image/png',purpose:'any'}]};
   var _ml=document.getElementById('manifestLink'); if(_ml){ _ml.href=URL.createObjectURL(new Blob([JSON.stringify(_mf)],{type:'application/json'})); }
