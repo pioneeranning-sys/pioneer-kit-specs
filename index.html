@@ -11304,7 +11304,7 @@ function renderDetail(id){
       <button class="btn-white btn-sm" data-back>‹ Back</button>
       <button class="btn-blue btn-sm" onclick="window.print()">Print</button>
       ${k.instructionsUrl&&isFittingInstructionCategory(categoryOf(k))?'<a class="btn-green btn-sm kit-doc-link" href="'+esc(k.instructionsUrl)+'" target="_blank" rel="noopener">Fitting instructions (PDF)</a>':''}
-      ${k.labelUrl&&usesBags?`<a class="btn-green btn-sm kit-doc-link" href="${esc(k.labelUrl)}" target="_blank" rel="noopener">Bag label (PDF)</a>`:""}
+      ${k.labelUrl?`<a class="btn-green btn-sm kit-doc-link" href="${esc(k.labelUrl)}" target="_blank" rel="noopener">${usesBags?"Bag label":"Kit label"} (PDF)</a>`:""}
       <button class="btn-dark btn-sm" data-editid="${k.id}">Edit</button>
     </div>
     <div class="detail-head">
@@ -11435,7 +11435,7 @@ function renderEdit(){
       <div class="field"><label>Specification collection</label><select id="f_ptype">${SPEC_CATEGORIES.map(c=>`<option value="${esc(c)}" ${categoryOf(k)===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
       <div class="field"><label>RRP <span class="hint">£, numbers only</span></label><input id="f_rrp" value="${esc(k.rrp)}" placeholder="89.70" inputmode="decimal"></div>
       <div class="field ${isFittingInstructionCategory(categoryOf(k))?"":"hidden"}" id="fittingInstructionsField"><label>Fitting instructions PDF URL</label><input id="f_instructionsUrl" value="${esc(k.instructionsUrl||'')}" placeholder="https://…"></div>
-      <div class="field ${isBagCollection(categoryOf(k))?"":"hidden"}" id="bagLabelField"><label>Bag label PDF URL</label><input id="f_labelUrl" value="${esc(k.labelUrl||'')}" placeholder="https://…"></div>
+      <div class="field"><label id="labelUrlCaption">${isBagCollection(categoryOf(k))?"Bag label":"Kit label"} PDF URL</label><input id="f_labelUrl" value="${esc(k.labelUrl||'')}" placeholder="https://…"></div>
       <div class="field ${isReferenceImageType(categoryOf(k))?"":"hidden"}" id="referenceImagesField" style="grid-column:1/-1"><label>Reference images <span class="hint">one public image URL per line</span></label><div class="reference-upload-row"><a class="btn-white btn-sm reference-upload-link" href="https://supabase.com/dashboard/project/rumawmwdowdilegxopcg/storage/files/buckets/kit-reference-images" target="_blank" rel="noopener">Upload image</a><span class="hint">Upload JPG, PNG or WebP (max 10 MB), then paste its public URL below.</span></div><textarea id="f_referenceImages" placeholder="Paste public image URL(s), one per line">${esc((Array.isArray(k.referenceImages)?k.referenceImages:[]).join("\n"))}</textarea></div>
       <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" id="f_active" ${k.active!==false?'checked':''}> Active</label></div>
     </div>
@@ -11560,7 +11560,7 @@ function saveDraft(){
 }
 
 /* --------------------------- interactions -------------------------- */
-editView.addEventListener('change',e=>{if(e.target.id==='f_twoVariants')toggleFittingVariants(e.target.checked);if(e.target.id==='f_ptype'){readForm();const bagLabel=$('#bagLabelField');if(bagLabel)bagLabel.classList.toggle('hidden',!isBagCollection(e.target.value));const field=$('#referenceImagesField');if(field)field.classList.toggle('hidden',!isReferenceImageType(e.target.value));const fittings=$('#fittingOptionsSection');if(fittings)fittings.classList.toggle('hidden',!isFullBrakeCategory(e.target.value));const instructions=$('#fittingInstructionsField');if(instructions)instructions.classList.toggle('hidden',!isFittingInstructionCategory(e.target.value));renderLines();}});
+editView.addEventListener('change',e=>{if(e.target.id==='f_twoVariants')toggleFittingVariants(e.target.checked);if(e.target.id==='f_ptype'){readForm();const labelCaption=$('#labelUrlCaption');if(labelCaption)labelCaption.textContent=(isBagCollection(e.target.value)?'Bag label':'Kit label')+' PDF URL';const field=$('#referenceImagesField');if(field)field.classList.toggle('hidden',!isReferenceImageType(e.target.value));const fittings=$('#fittingOptionsSection');if(fittings)fittings.classList.toggle('hidden',!isFullBrakeCategory(e.target.value));const instructions=$('#fittingInstructionsField');if(instructions)instructions.classList.toggle('hidden',!isFittingInstructionCategory(e.target.value));renderLines();}});
 $('#searchBox').addEventListener('input', renderList);
 document.querySelectorAll('.module-tab').forEach(t=>t.addEventListener('click',()=>{
   currentTab=t.dataset.tab;
