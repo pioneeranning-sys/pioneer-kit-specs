@@ -323,6 +323,7 @@
     <button class="module-tab" data-tab="Turbo Oil Feeds">Turbo oil feeds <span class="nav-count" id="countTurbo"></span></button>
     <button class="module-tab" data-tab="Fuel Lines">Fuel line kits <span class="nav-count" id="fuelNavCount"></span></button>
     <button class="module-tab" data-tab="Diesel leak-off kits">Diesel leak-off kits <span class="nav-count" id="countLeakoff"></span></button>
+    <button class="module-tab" data-tab="Cooler Kits">Cooler kits <span class="nav-count" id="countCooler"></span></button>
     <button class="module-tab" data-tab="catalogue">Fittings catalogue</button>
     <div class="app-nav-note">Choose a kit to review its specification, or add a kit and work through product, vehicle and line details.</div>
   </nav><main>
@@ -335,6 +336,7 @@
       <button class="dashboard-card" data-dashboard-tab="Turbo Oil Feeds"><span class="dashboard-icon">TO</span><span class="dashboard-copy"><strong>Turbo oil feeds</strong><small>Turbo oil feed and drain line specifications</small></span><span class="dashboard-count" id="dashCountTurbo">0 kits</span><span class="dashboard-arrow" aria-hidden="true">›</span></button>
       <button class="dashboard-card" data-dashboard-tab="Fuel Lines"><span class="dashboard-icon">FU</span><span class="dashboard-copy"><strong>Fuel line kits</strong><small>Fuel line and fuel kit specifications</small></span><span class="dashboard-count" id="dashCountFuel">0 kits</span><span class="dashboard-arrow" aria-hidden="true">›</span></button>
       <button class="dashboard-card" data-dashboard-tab="Diesel leak-off kits"><span class="dashboard-icon">DL</span><span class="dashboard-copy"><strong>Diesel leak-off kits</strong><small>Diesel leak-off and spill rail specifications</small></span><span class="dashboard-count" id="dashCountLeakoff">0 kits</span><span class="dashboard-arrow" aria-hidden="true">›</span></button>
+      <button class="dashboard-card" data-dashboard-tab="Cooler Kits"><span class="dashboard-icon">CK</span><span class="dashboard-copy"><strong>Cooler kits</strong><small>Cooler assemblies and supplied component kits</small></span><span class="dashboard-count" id="dashCountCooler">0 kits</span><span class="dashboard-arrow" aria-hidden="true">›</span></button>
       <button class="dashboard-card" data-dashboard-catalogue><span class="dashboard-icon">FC</span><span class="dashboard-copy"><strong>Fittings catalogue</strong><small>Fittings, stems, banjos and adapters for kit entry</small></span><span class="dashboard-action">Manage catalogue</span><span class="dashboard-arrow" aria-hidden="true">›</span></button>
     </div>
   </section>
@@ -357,7 +359,7 @@
           <th>Model</th>
           <th class="hide-sm">Variant</th>
           <th class="hide-sm">Year</th>
-          <th style="width:70px">Lines</th>
+          <th id="listMeasureHeading" style="width:90px">Lines</th>
           <th class="hide-sm" style="width:90px">RRP</th>
           <th style="width:120px"></th>
         </tr></thead>
@@ -11186,7 +11188,8 @@ function show(which){
 
 /* ------------------------------ list ------------------------------- */
 let currentTab = "Full brake systems";
-const SPEC_CATEGORIES=["Full brake systems","Flexi Line Kits","Clutch Lines","Turbo Oil Feeds","Fuel Lines","Diesel leak-off kits"];
+const SPEC_CATEGORIES=["Full brake systems","Flexi Line Kits","Clutch Lines","Turbo Oil Feeds","Fuel Lines","Diesel leak-off kits","Cooler Kits"];
+const isCoolerKit=type=>type==="Cooler Kits";
 const REFERENCE_IMAGE_TYPES=["Flexi Line Kits","Clutch Lines","Turbo Oil Feeds"];
 const isReferenceImageType=type=>REFERENCE_IMAGE_TYPES.includes(type);
 const isFittingInstructionCategory=type=>type==="Full brake systems"||type==="Fuel Lines";
@@ -11195,7 +11198,7 @@ const isBagCollection=type=>type==="Full brake systems"||type==="Fuel Lines";
 const safeReferenceImageUrl=value=>{try{const u=new URL(String(value||"").trim());return (u.protocol==="https:"||u.protocol==="http:")?u.href:"";}catch(e){return "";}};
 const isFuel = k => /fuel/i.test(k.productType||"") || (k.sku||"").toUpperCase().startsWith("FLK");
 const categoryOf=k=>{const p=(k.productType||"").trim();if(/^(brake lines?|brake line kits)$/i.test(p))return "Full brake systems";return SPEC_CATEGORIES.find(c=>c.toLowerCase()===p.toLowerCase())||"Full brake systems";};
-function setActiveTab(){document.querySelectorAll('.module-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===currentTab));const title=$('#listTitle');if(title)title.textContent=currentTab==="Fuel Lines"?"Fuel line kits":currentTab;}
+function setActiveTab(){document.querySelectorAll('.module-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===currentTab));const title=$('#listTitle');if(title)title.textContent=currentTab==="Fuel Lines"?"Fuel line kits":currentTab==="Cooler Kits"?"Cooler kits":currentTab;}
 function setDashboardActive(){document.querySelectorAll('.module-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab==='dashboard'));}
 function renderDashboard(){
   const counts={
@@ -11204,7 +11207,8 @@ function renderDashboard(){
     Clutch:DATA.filter(k=>categoryOf(k)==='Clutch Lines').length,
     Turbo:DATA.filter(k=>categoryOf(k)==='Turbo Oil Feeds').length,
     Fuel:DATA.filter(k=>categoryOf(k)==='Fuel Lines').length,
-    Leakoff:DATA.filter(k=>categoryOf(k)==='Diesel leak-off kits').length
+    Leakoff:DATA.filter(k=>categoryOf(k)==='Diesel leak-off kits').length,
+    Cooler:DATA.filter(k=>categoryOf(k)==='Cooler Kits').length
   };
   Object.entries(counts).forEach(([key,n])=>{const el=$('#dashCount'+key);if(el)el.textContent=n+' kit'+(n===1?'':'s');});
 }
@@ -11216,11 +11220,13 @@ function renderList(){
     if(!q) return true;
     const allLines=[...(k.lines||[]),...Object.values(k.fittingVariants||{}).flat()];
     const hay = [k.sku,k.manufacturer,k.model,k.variant,k.year,k.productType,k.notes,
+      ...(k.parts||[]).flatMap(p=>[p.description,p.partNumber,p.supplyType,p.notes]),
       ...allLines.flatMap(l=>[l.f1part,l.f2part,l.description,l.from,l.to])]
       .join(" ").toLowerCase();
     return hay.includes(q);
   }).sort((a,b)=>(a.sku||"").localeCompare(b.sku||"",undefined,{numeric:true}));
 
+  const measureHeading=$('#listMeasureHeading');if(measureHeading)measureHeading.textContent=currentTab==="Cooler Kits"?"Parts":"Lines";
   const tb=$('#listBody'); tb.innerHTML="";
   rows.forEach(k=>{
     const tr=document.createElement('tr');
@@ -11230,7 +11236,7 @@ function renderList(){
       <td>${esc(k.model)}</td>
       <td class="hide-sm">${esc(k.variant)}</td>
       <td class="hide-sm">${esc(k.year)}</td>
-      <td>${k.fittingVariants?Math.max(...Object.values(k.fittingVariants).map(v=>v.length))+' × 2 options':(k.lines||[]).length}</td>
+      <td>${isCoolerKit(categoryOf(k))?(k.parts||[]).length:(k.fittingVariants?Math.max(...Object.values(k.fittingVariants).map(v=>v.length))+' × 2 options':(k.lines||[]).length)}</td>
       <td class="hide-sm">${k.rrp?('£'+esc(k.rrp)):''}</td>
       <td><div class="rowacts">
         <button class="iconbtn" data-dup="${k.id}" title="Duplicate"><svg viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg></button>
@@ -11247,6 +11253,7 @@ function renderList(){
   $('#countTurbo').textContent=DATA.filter(k=>categoryOf(k)==="Turbo Oil Feeds").length;
   $('#fuelNavCount').textContent=DATA.filter(k=>categoryOf(k)==="Fuel Lines").length;
   $('#countLeakoff').textContent=DATA.filter(k=>categoryOf(k)==="Diesel leak-off kits").length;
+  $('#countCooler').textContent=DATA.filter(k=>categoryOf(k)==="Cooler Kits").length;
 }
 
 /* ----------------------------- detail ----------------------------- */
@@ -11299,6 +11306,11 @@ function renderDetail(id){
     </tr>`;
   }
 
+  const partsForKit=k.parts||[];
+  const partsMarkup=`<div class="card spec-wrap"><table class="spec">
+    <thead><tr><th>Part / fitting</th><th>Part number</th><th>Quantity</th><th>Supply / assembly</th><th>Part notes</th></tr></thead>
+    <tbody>${partsForKit.length?partsForKit.map(p=>`<tr><td class="wrap"><b>${esc(p.description)||'<span class="no">—</span>'}</b></td><td class="wrap">${esc(p.partNumber)||'<span class="no">—</span>'}</td><td>${esc(p.quantity)||'<span class="no">—</span>'}</td><td>${esc(p.supplyType||'Assembled')}</td><td class="wrap">${esc(p.notes)||'<span class="no">—</span>'}</td></tr>`).join(""):'<tr><td colspan="5" class="empty">No parts added yet</td></tr>'}</tbody>
+  </table></div>`;
   detailView.innerHTML = `
     <div class="crumbs noprint" style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
       <button class="btn-white btn-sm" data-back>‹ Back</button>
@@ -11312,7 +11324,7 @@ function renderDetail(id){
       <div class="veh">${[k.manufacturer,k.model,k.variant,k.year].filter(Boolean).map(esc).join(' ')}</div>
       <div class="tags">
         ${k.productType?`<span class="pill">${esc(k.productType)}</span>`:''}
-        <span class="pill">${usesBags?`${bagCount} bag${bagCount!==1?"s":""} · `:""}${dlines.length} line${dlines.length!==1?"s":""}</span>
+        <span class="pill">${isCoolerKit(categoryOf(k))?`${partsForKit.length} part${partsForKit.length!==1?"s":""}`:`${usesBags?`${bagCount} bag${bagCount!==1?"s":""} · `:""}${dlines.length} line${dlines.length!==1?"s":""}`}</span>
         ${k.rrp?`<span class="pill">£${esc(k.rrp)} RRP</span>`:''}
         ${k.active===false?`<span class="pill">Inactive</span>`:''}
       </div>
@@ -11321,7 +11333,7 @@ function renderDetail(id){
     
     ${renderReferenceGallery(k)}
     ${variants?`<div class="variant-buttons detail-variants"><button class="variant-button ${selectedVariant==='male'?'active':''}" data-specvariant="male">Male fittings</button><button class="variant-button ${selectedVariant==='female'?'active':''}" data-specvariant="female">Female fittings</button></div>`:''}
-    <div class="card spec-wrap">
+    ${isCoolerKit(categoryOf(k))?partsMarkup:`<div class="card spec-wrap">
       <table class="spec">
         <colgroup>${usesBags?`<col class="c-bag">`:""}<col><col><col><col class="c-cut"><col><col><col><col><col><col class="c-adr"><col></colgroup>
         <thead><tr>
@@ -11331,7 +11343,7 @@ function renderDetail(id){
         </tr></thead>
         <tbody>${spec||`<tr><td colspan="${usesBags?12:11}" class="empty">No lines added yet</td></tr>`}</tbody>
       </table>
-    </div>`;
+    </div>`}
   show('detail');
 }
 function catalogueItemPartNumber(value){
@@ -11408,7 +11420,7 @@ function syncOtherVariantLayout(){
 function cloneLineLayout(line,clearFittings=false){const c=JSON.parse(JSON.stringify(line));if(clearFittings)['f1part','f1angle','f1stem','f1banjo','f1adapter','f2part','f2angle','f2stem','f2banjo','f2adapter'].forEach(k=>c[k]='');return c;}
 function toggleFittingVariants(enabled){readForm();if(enabled){const base=(DRAFT.lines||[blankLine()]).map(l=>cloneLineLayout(l));DRAFT.fittingVariants={male:base,female:base.map(l=>cloneLineLayout(l,true))};DRAFT_VARIANT='male';}else{if(!confirm('Turn off male/female fitting versions? The separate female fitting specifications will be removed.')){renderEdit();return;}DRAFT.lines=(DRAFT.fittingVariants.male||activeLines()).map(l=>cloneLineLayout(l));delete DRAFT.fittingVariants;DRAFT_VARIANT='standard';}renderEdit();}
 function newKit(){ return {id:uid(),active:true,sku:"",manufacturer:"",model:"",variant:"",year:"",
-  productType:SPEC_CATEGORIES.includes(currentTab)?currentTab:"Full brake systems",rrp:"",notes:"",lines:[blankLine()]}; }
+  productType:SPEC_CATEGORIES.includes(currentTab)?currentTab:"Full brake systems",rrp:"",notes:"",lines:[blankLine()],parts:[]}; }
 function blankLine(){ return {bag:"",description:"",from:"",to:"",cutLength:"",
   f1part:"",f1angle:"",f1stem:"",f1banjo:"",f1adapter:"",f2part:"",f2angle:"",f2stem:"",f2banjo:"",f2adapter:"",supports:"",adrBoots:false,notes:""}; }
 
@@ -11428,7 +11440,7 @@ function renderEdit(){
       <span class="count">${k.sku?('Editing '+esc(k.sku)):'New kit'}</span>
     </div>
 
-    <div class="workflow-steps" aria-label="Kit entry steps"><div class="workflow-step"><b>1</b>Product details</div><div class="workflow-step"><b>2</b>Vehicle application</div><div class="workflow-step"><b>3</b>Lines and fittings</div></div>
+    <div class="workflow-steps" aria-label="Kit entry steps"><div class="workflow-step"><b>1</b>Product details</div><div class="workflow-step"><b>2</b>Vehicle application</div><div class="workflow-step"><b>3</b>${isCoolerKit(categoryOf(k))?"Parts and fittings":"Lines and fittings"}</div></div>
     <div class="section-bar">Product</div>
     <div class="grid">
       <div class="field"><label>SKU</label><input id="f_sku" value="${esc(k.sku)}" placeholder="e.g. FBS-001"></div>
@@ -11453,12 +11465,8 @@ function renderEdit(){
       <label class="check"><input type="checkbox" id="f_twoVariants" ${k.fittingVariants?'checked':''}> This kit has male and female fitting versions</label>
       <div class="variant-caption">Keep the line layout together, then enter fitting details separately for each version.</div>
       ${k.fittingVariants?'<div class="variant-buttons"><button class="variant-button '+(DRAFT_VARIANT==='male'?'active':'')+'" data-fitvariant="male">Male fittings</button><button class="variant-button '+(DRAFT_VARIANT==='female'?'active':'')+'" data-fitvariant="female">Female fittings</button></div>':''}
-    </div></div><div class="section-bar">Lines
-      <span class="lc-tools">
-        <input id="lineCount" type="number" min="1" max="30" inputmode="numeric" placeholder="lines" value="${activeLines().length||''}">
-        <button class="btn-white btn-sm" data-setlines>Set rows</button>
-        <button class="btn-green btn-sm" data-addline>+ Add line</button>
-      </span></div>
+    </div></div><div class="section-bar">${isCoolerKit(categoryOf(k))?"Parts and fittings":"Lines"}
+      <span class="lc-tools">${isCoolerKit(categoryOf(k))?'<button class="btn-green btn-sm" data-addpart>+ Add part</button>':`<input id="lineCount" type="number" min="1" max="30" inputmode="numeric" placeholder="lines" value="${activeLines().length||''}"><button class="btn-white btn-sm" data-setlines>Set rows</button><button class="btn-green btn-sm" data-addline>+ Add line</button>`}</span></div>
     <div id="linesWrap"></div>
     <div class="sticky-actions" style="position:static;margin-top:8px">
       <button class="btn-blue" data-save>Save &amp; return</button>
@@ -11480,10 +11488,30 @@ function setLineCount(){
   if(isBagCollection(categoryOf(DRAFT)))lines.forEach((l,i)=>{if(!l.bag)l.bag=String(i+1);});
   renderLines();
 }
+function renderParts(target){
+  const wrap=target||$('#linesWrap');if(!wrap)return;wrap.innerHTML="";
+  const parts=DRAFT.parts||(DRAFT.parts=[]);
+  if(!parts.length){wrap.innerHTML='<div class="empty">No parts added yet. Add the fittings or components supplied with this kit.</div>';return;}
+  parts.forEach((p,i)=>{
+    const card=document.createElement('div');card.className='linecard';
+    card.innerHTML=`
+      <div class="lc-bar">Part ${i+1}<span><button class="iconbtn del" data-rmpart="${i}" title="Remove part"><svg viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></svg></button></span></div>
+      <div class="grid">
+        <div class="field"><label>Part / fitting description</label><input data-part="${i}" data-k="description" value="${esc(p.description||'')}" placeholder="Cooler plate, hose, fitting…"></div>
+        <div class="field"><label>Part number</label><input data-part="${i}" data-k="partNumber" value="${esc(p.partNumber||'')}" placeholder="OE or Pioneer part number"></div>
+        <div class="field"><label>Quantity</label><input data-part="${i}" data-k="quantity" value="${esc(p.quantity||'')}" placeholder="1" inputmode="numeric"></div>
+        <div class="field"><label>Supply / assembly</label><select data-part="${i}" data-k="supplyType"><option value="Assembled" ${(p.supplyType||'Assembled')==='Assembled'?'selected':''}>Assembled</option><option value="Supplied loose" ${p.supplyType==='Supplied loose'?'selected':''}>Supplied loose</option></select></div>
+        <div class="field" style="grid-column:1/-1"><label>Part notes</label><textarea data-part="${i}" data-k="notes" placeholder="Optional details">${esc(p.notes||'')}</textarea></div>
+      </div>`;
+    wrap.appendChild(card);
+  });
+}
+function blankPart(){return {description:"",partNumber:"",quantity:"1",supplyType:"Assembled",notes:""};}
 function renderLines(){
   syncOtherVariantLayout();
   const usesBags=isBagCollection(categoryOf(DRAFT));
   const wrap=$('#linesWrap');wrap.innerHTML="";
+  if(isCoolerKit(categoryOf(DRAFT))){renderParts(wrap);return;}
   const lines=activeLines();
   lines.sort((a,b)=>{
     const ea=(a.bag||'').trim(),eb=(b.bag||'').trim();
@@ -11578,7 +11606,7 @@ $('#addBtn').addEventListener('click', ()=>openEdit(null));
 $('#homeLogo').addEventListener('click', ()=>{ renderList(); show('list'); });
 
 document.addEventListener('click', e=>{
-  const t=e.target.closest('[data-open],[data-edit],[data-editid],[data-del],[data-dup],[data-back],[data-cancel],[data-save],[data-addline],[data-addbagline],[data-rmline],[data-mv],[data-setlines],[data-fitvariant],[data-specvariant]');
+  const t=e.target.closest('[data-open],[data-edit],[data-editid],[data-del],[data-dup],[data-back],[data-cancel],[data-save],[data-addline],[data-addbagline],[data-rmline],[data-mv],[data-setlines],[data-addpart],[data-rmpart],[data-fitvariant],[data-specvariant]');
   if(!t) return;
   if(t.dataset.open!=null){CURRENT_SPEC_VARIANT='male';return renderDetail(t.dataset.open);}
   if(t.dataset.specvariant!=null){CURRENT_SPEC_VARIANT=t.dataset.specvariant;return renderDetail(CURRENT_DETAIL);}
@@ -11591,6 +11619,8 @@ document.addEventListener('click', e=>{
   if(t.dataset.cancel!=null){ renderList(); return show('list'); }
   if(t.dataset.save!=null) return saveDraft();
   if(t.dataset.setlines!=null) return setLineCount();
+  if(t.dataset.addpart!=null){ readForm(); (DRAFT.parts||(DRAFT.parts=[])).push(blankPart()); renderParts(); return; }
+  if(t.dataset.rmpart!=null){ readForm(); DRAFT.parts.splice(+t.dataset.rmpart,1); renderParts(); return; }
   if(t.dataset.addline!=null){ readForm(); activeLines().push(blankLine()); renderLines(); return; }
   if(t.dataset.addbagline!=null){ readForm(); const lines=activeLines(); const _bg=((lines[+t.dataset.addbagline]||{}).bag||''); const _nl=blankLine(); _nl.bag=_bg; lines.push(_nl); renderLines(); return; }
   if(t.dataset.rmline!=null){ readForm(); const lines=activeLines(); lines.splice(+t.dataset.rmline,1); if(!lines.length)lines.push(blankLine()); renderLines(); return; }
@@ -11599,8 +11629,11 @@ document.addEventListener('click', e=>{
 });
 
 // live-capture line inputs
+editView.addEventListener('change',e=>{const el=e.target;if(el.dataset.part!=null){const p=(DRAFT.parts||[])[+el.dataset.part];if(p)p[el.dataset.k]=el.value;}});
 editView.addEventListener('input', e=>{
-  const el=e.target; if(el.dataset.l==null) return;
+  const el=e.target;
+  if(el.dataset.part!=null){const p=(DRAFT.parts||[])[+el.dataset.part];if(p)p[el.dataset.k]=el.value;return;}
+  if(el.dataset.l==null) return;
   const l=activeLines()[+el.dataset.l]; if(!l) return;
   l[el.dataset.k] = el.type==='checkbox' ? el.checked : (el.tagName==='SELECT'?(el.value.startsWith('legacy:')?el.value.slice(7):el.value):el.value);
   if(DRAFT.fittingVariants&&!['f1part','f1angle','f1stem','f1banjo','f1adapter','f2part','f2angle','f2stem','f2banjo','f2adapter'].includes(el.dataset.k))syncOtherVariantLayout();
