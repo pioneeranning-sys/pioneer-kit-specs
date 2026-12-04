@@ -11451,7 +11451,7 @@ function renderEdit(){
       <div class="field"><label>RRP <span class="hint">£, numbers only</span></label><input id="f_rrp" value="${esc(k.rrp)}" placeholder="89.70" inputmode="decimal"></div>
       <div class="field ${isFittingInstructionCategory(categoryOf(k))?"":"hidden"}" id="fittingInstructionsField"><label>Fitting instructions PDF URL</label><input id="f_instructionsUrl" value="${esc(k.instructionsUrl||'')}" placeholder="https://…"></div>
       <div class="field" style="grid-column:1/-1"><label id="labelUrlCaption">${isBagCollection(categoryOf(k))?"Bag label":"Kit label"} PDF URL</label><input id="f_labelUrl" value="${esc(k.labelUrl||'')}" placeholder="https://…"><div class="reference-upload-row label-management-row"><a id="openCurrentLabel" class="btn-white btn-sm reference-upload-link ${safeReferenceImageUrl(k.labelUrl)?"":"hidden"}" href="${esc(safeReferenceImageUrl(k.labelUrl)||"#")}" target="_blank" rel="noopener">Open current label</a><button type="button" class="btn-white btn-sm" data-label-clear>Remove label from kit</button><a class="btn-white btn-sm reference-upload-link" href="https://supabase.com/dashboard/project/rumawmwdowdilegxopcg/storage/files/buckets/kit-documents?path=Instructions%2FLabels" target="_blank" rel="noopener">Upload / replace PDF</a><span class="hint">After uploading, paste the file’s public URL above and save the kit.</span></div></div>
-      <div class="field ${isReferenceImageType(categoryOf(k))?"":"hidden"}" id="referenceImagesField" style="grid-column:1/-1"><label>Reference images <span class="hint">one public image URL per line</span></label><div class="reference-upload-row"><a class="btn-white btn-sm reference-upload-link" href="https://supabase.com/dashboard/project/rumawmwdowdilegxopcg/storage/files/buckets/kit-reference-images" target="_blank" rel="noopener">Upload image</a><span class="hint">Upload JPG, PNG or WebP (max 10 MB), then paste its public URL below.</span></div><textarea id="f_referenceImages" placeholder="Paste public image URL(s), one per line">${esc((Array.isArray(k.referenceImages)?k.referenceImages:[]).join("\n"))}</textarea></div>
+      <div class="field ${isReferenceImageType(categoryOf(k))?"":"hidden"}" id="referenceImagesField" style="grid-column:1/-1"><label>Reference images <span class="hint">one public image URL per line</span></label><div class="reference-upload-row"><button type="button" class="btn-white btn-sm reference-upload-link" id="chooseReferenceImages">Choose image(s)</button><input id="f_referenceImageFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden"><span class="hint">Choose JPG, PNG or WebP images (max 10 MB each); they upload directly and are added below.</span></div><textarea id="f_referenceImages" placeholder="Paste public image URL(s), one per line">${esc((Array.isArray(k.referenceImages)?k.referenceImages:[]).join("\n"))}</textarea></div>
       <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" id="f_active" ${k.active!==false?'checked':''}> Active</label></div>
     </div>
 
@@ -11577,6 +11577,31 @@ function readForm(){
   DRAFT.notes=$('#f_notes').value;
   // line fields are captured live via input handler, but re-sync textareas/checks to be safe
 }
+async function uploadReferenceImages(files){
+  const input=$("#f_referenceImageFiles"), chosen=Array.from(files||[]);
+  if(!chosen.length)return;
+  if(!sb){toast("Image upload is unavailable while offline");input.value="";return;}
+  const sku=($("#f_sku")?.value||"kit").trim().replace(/[^A-Za-z0-9_-]+/g,"-")||"kit";
+  const urls=[];
+  for(const file of chosen){
+    const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[file.type];
+    if(!ext){toast("Choose a JPG, PNG or WebP image");continue;}
+    if(file.size>10485760){toast(file.name+" is larger than 10 MB");continue;}
+    const token=crypto.randomUUID?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2));
+    const path="references/"+sku+"/"+token+"."+ext;
+    const {error}=await sb.storage.from("kit-reference-images").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+    if(error){toast("Could not upload "+file.name+". Check the connection and try again.");continue;}
+    const {data}=sb.storage.from("kit-reference-images").getPublicUrl(path);
+    if(data&&data.publicUrl)urls.push(data.publicUrl);
+  }
+  if(urls.length){
+    const box=$("#f_referenceImages");
+    const existing=box.value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+    box.value=[...existing,...urls].join("\n");
+    toast(urls.length+" image"+(urls.length===1?"":"s")+" uploaded — save the kit to keep them");
+  }
+  input.value="";
+}
 function saveDraft(){
   readForm();
   if(!DRAFT.sku){ toast("Add a SKU before saving"); $('#f_sku').focus(); return; }
@@ -11591,7 +11616,8 @@ function saveDraft(){
 }
 
 /* --------------------------- interactions -------------------------- */
-editView.addEventListener('change',e=>{if(e.target.id==='f_twoVariants')toggleFittingVariants(e.target.checked);if(e.target.id==='f_ptype'){readForm();const labelCaption=$('#labelUrlCaption');if(labelCaption)labelCaption.textContent=(isBagCollection(e.target.value)?'Bag label':'Kit label')+' PDF URL';const field=$('#referenceImagesField');if(field)field.classList.toggle('hidden',!isReferenceImageType(e.target.value));const fittings=$('#fittingOptionsSection');if(fittings)fittings.classList.toggle('hidden',!isFullBrakeCategory(e.target.value));const instructions=$('#fittingInstructionsField');if(instructions)instructions.classList.toggle('hidden',!isFittingInstructionCategory(e.target.value));renderLines();}});
+editView.addEventListener('click',e=>{if(e.target.id==='chooseReferenceImages')$('#f_referenceImageFiles').click();});
+editView.addEventListener('change',e=>{if(e.target.id==='f_referenceImageFiles')uploadReferenceImages(e.target.files);if(e.target.id==='f_twoVariants')toggleFittingVariants(e.target.checked);if(e.target.id==='f_ptype'){readForm();const labelCaption=$('#labelUrlCaption');if(labelCaption)labelCaption.textContent=(isBagCollection(e.target.value)?'Bag label':'Kit label')+' PDF URL';const field=$('#referenceImagesField');if(field)field.classList.toggle('hidden',!isReferenceImageType(e.target.value));const fittings=$('#fittingOptionsSection');if(fittings)fittings.classList.toggle('hidden',!isFullBrakeCategory(e.target.value));const instructions=$('#fittingInstructionsField');if(instructions)instructions.classList.toggle('hidden',!isFittingInstructionCategory(e.target.value));renderLines();}});
 $('#searchBox').addEventListener('input', renderList);
 document.querySelectorAll('.module-tab').forEach(t=>t.addEventListener('click',()=>{
   currentTab=t.dataset.tab;
