@@ -348,6 +348,9 @@
         <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14z"/></svg>
         <input id="searchBox" type="search" placeholder="Search by SKU, make, model, variant, fitting…" autocomplete="off">
       </div>
+      <select id="manufacturerFilter" aria-label="Filter by manufacturer" style="min-width:190px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit">
+        <option value="">All manufacturers</option>
+      </select>
       <button class="btn-green" id="addBtn">+ Add kit</button>
       <span class="count" id="count"></span>
     </div>
@@ -11216,7 +11219,16 @@ function renderDashboard(){
 function renderList(){
   const q = $('#searchBox').value.trim().toLowerCase();
   const inTab = DATA.filter(k => categoryOf(k)===currentTab);
+  const manufacturerFilter=$('#manufacturerFilter');
+  const selectedManufacturer=manufacturerFilter.value;
+  const manufacturers=[...new Set(inTab.map(k=>(k.manufacturer||'').trim()).filter(Boolean))]
+    .sort((a,b)=>a.localeCompare(b));
+  manufacturerFilter.innerHTML='<option value="">All manufacturers</option>'+
+    manufacturers.map(m=>'<option value="'+esc(m)+'">'+esc(m)+'</option>').join('');
+  if(manufacturers.includes(selectedManufacturer)) manufacturerFilter.value=selectedManufacturer;
+  const chosenManufacturer=manufacturerFilter.value;
   const rows = inTab.filter(k=>{
+    if(chosenManufacturer && (k.manufacturer||'').trim()!==chosenManufacturer) return false;
     if(!q) return true;
     const allLines=[...(k.lines||[]),...Object.values(k.fittingVariants||{}).flat()];
     const hay = [k.sku,k.manufacturer,k.model,k.variant,k.year,k.productType,k.notes,
@@ -11619,6 +11631,7 @@ function saveDraft(){
 editView.addEventListener('click',e=>{if(e.target.id==='chooseReferenceImages')$('#f_referenceImageFiles').click();});
 editView.addEventListener('change',e=>{if(e.target.id==='f_referenceImageFiles')uploadReferenceImages(e.target.files);if(e.target.id==='f_twoVariants')toggleFittingVariants(e.target.checked);if(e.target.id==='f_ptype'){readForm();const labelCaption=$('#labelUrlCaption');if(labelCaption)labelCaption.textContent=(isBagCollection(e.target.value)?'Bag label':'Kit label')+' PDF URL';const field=$('#referenceImagesField');if(field)field.classList.toggle('hidden',!isReferenceImageType(e.target.value));const fittings=$('#fittingOptionsSection');if(fittings)fittings.classList.toggle('hidden',!isFullBrakeCategory(e.target.value));const instructions=$('#fittingInstructionsField');if(instructions)instructions.classList.toggle('hidden',!isFittingInstructionCategory(e.target.value));renderLines();}});
 $('#searchBox').addEventListener('input', renderList);
+$('#manufacturerFilter').addEventListener('change', renderList);
 document.querySelectorAll('.module-tab').forEach(t=>t.addEventListener('click',()=>{
   currentTab=t.dataset.tab;
   if(currentTab==='dashboard'){setDashboardActive();renderDashboard();show('dashboard');return;}
