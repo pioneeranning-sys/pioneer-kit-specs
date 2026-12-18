@@ -11195,7 +11195,7 @@ const SPEC_CATEGORIES=["Full brake systems","Flexi Line Kits","Clutch Lines","Tu
 const isCoolerKit=type=>type==="Cooler Kits";
 const REFERENCE_IMAGE_TYPES=["Flexi Line Kits","Clutch Lines","Turbo Oil Feeds"];
 const isReferenceImageType=type=>REFERENCE_IMAGE_TYPES.includes(type);
-const isFittingInstructionCategory=type=>type==="Full brake systems"||type==="Fuel Lines";
+const isFittingInstructionCategory=type=>type==="Full brake systems"||type==="Fuel Lines"||type==="Diesel leak-off kits";
 const isFullBrakeCategory=type=>type==="Full brake systems";
 const isBagCollection=type=>type==="Full brake systems"||type==="Fuel Lines";
 const safeReferenceImageUrl=value=>{try{const u=new URL(String(value||"").trim());return (u.protocol==="https:"||u.protocol==="http:")?u.href:"";}catch(e){return "";}};
